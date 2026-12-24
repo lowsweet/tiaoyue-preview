@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-page-level="primary">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+window.addEventListener('error', event => {
+  const node = event.target
+  if (!node || !['IMG','VIDEO','SOURCE'].includes(node.tagName)) return
+  const url = node.currentSrc || node.src
+  const prefix = location.origin + '/tiaoyue-preview/glass/'
+  if (!url || !url.startsWith(prefix)) return
+  const key = url.slice(prefix.length)
+  if (!/\/assets\/.*\.(jpg|jpeg|webp|png|svg|mp4|webm|mov)(?:\?|$)/i.test(key)) return
+  node.src = 'https://tiaoyue-guonei.vercel.app/' + key
+}, true)
+</script>
+  <meta charset="UTF-8" />
+  <script data-ty-theme-init>// 在样式表之前同步执行；正式构建直接内联，首帧不依赖基座.js 的下载。
+(() => {
+  const root = document.documentElement;
+  let theme, brand;
+  try {
+    theme = localStorage.getItem("ty-theme");
+    brand = localStorage.getItem("ty-brand-v2");
+  } catch {}
+  if (theme === "system") {
+    theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  if (theme !== "light" && theme !== "dark") theme = root.dataset.theme || "dark";
+  const requested = new URLSearchParams(location.search).get("brand");
+  if (requested === "blue" || requested === "purple") brand = requested;
+  root.dataset.theme = theme;
+  if (brand !== "purple") root.dataset.brand = "blue";
+
+  // 样式表加载前，浏览器画布和原生控件也使用相同的配色。
+  const scheme = document.createElement("meta");
+  scheme.name = "color-scheme";
+  scheme.content = theme;
+  document.head.append(scheme);
+})();
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>短视频 · 电商</title>
+  <link rel="stylesheet" href="../基座/shared-W7HQSLQ7.css" />
+  <link rel="stylesheet" href="../基座/组件/tooltip.css?v=5-where" />
+  <link rel="stylesheet" href="shared-VOF7E2JN.css" />
+  
+  
+  
+  
+  
+  
+  
+  
+  <script src="../基座/shared-EKMLJTZK.js"></script>
+  <script type="module" src="../基座/组件/like-button.js?v=6-plain" blocking="render"></script>
+  <script type="module" src="../基座/组件/media-showcase.js?v=20261201-no-eyebrow-line"></script>
+  <script type="module" src="../基座/组件/projects.js?v=20261216-create-plus" blocking="render"></script>
+  <script src="./短视频-营销-data.js?v=marketing-inline-1"></script>
+  <script src="./短视频-风格弹窗.js?v=20261210-skill-grid"></script>
+  <script src="./短视频-自动滚动.js?v=5-belt"></script>
+  
+  <script src="../基座/组件/marketing-template.js?v=kb-chip-4"></script>
+  <script src="../基座/组件/skill-chips.js?v=20261211-restore"></script>
+  <script src="./短视频-卡片播放.js?v=5-mcn"></script>
+  <script src="../基座/组件/skill-picker.js?v=20261214-list-use" defer></script>
+  <script src="../首页/首页-提示词优化.js?v=opt-busy-1" defer></script>
+  <script type="module" src="../首页/首页-营销素材.js?v=20261211-skp"></script>
+  
+  <script src="../画布/画布-广场数据.js?v=20261212-alib-proto"></script>
+  <script src="../基座/组件/prompt-card.js?v=20261216-six-lines"></script>
+  <script src="../基座/组件/prompt-presets.js?v=20261216-direct-use"></script>
+  <script src="./短视频-上传限制.js?v=1"></script>
+  <script src="../基座/组件/ec-attach.js?v=20261221-grid-count"></script>
+  
+  
+  <script src="../基座/组件/video-frames.js?v=20261221-label64" defer></script>
+  <script src="../基座/组件/replica-input.js?v=20261221-replica" defer></script>
+  
+  <script src="../基座/组件/performance-input.js?v=pose-12" defer></script>
+  <script src="./短视频-输入栏.js?v=vinyl-1" defer></script>
+  <script src="../基座/组件/model-icons.js?v=20261221-deepseek-flash" defer></script>
+  
+  <script src="../基座/组件/duration-picker.js?v=music-duration-2" defer></script>
+  <script src="./短视频-生成参数.js?v=vinyl-1" defer></script>
+  <script src="../首页/首页-创作偏好.js?v=20261221-deepseek-flash" defer></script>
+  <script type="module" src="./短视频-营销.js?v=marketing-inline-1" blocking="render"></script>
+  <script src="../基座/组件/home-studio-contour.js?v=10-plain" defer blocking="render"></script>
+  <script src="./短视频-创作台.js?v=20261210-tabswitch" defer blocking="render"></script>
+  
+  
+  <script src="../基座/组件/image-viewer.js" defer></script>
+  <script type="module" src="../基座/组件/generation-dots.js"></script>
+  <script type="module" src="../基座/组件/digital-human.js?v=roles-1"></script>
+  
+  <script src="../基座/组件/model-grade.js?v=3"></script>
+  
+  <script type="module" src="../基座/组件/effect-presets.js?v=visual-presets-2"></script>
+<link rel="modulepreload" href="../基座/组件/like-motion.js" />
+<link rel="modulepreload" href="../基座/组件/shadow-styles.js?v=1" />
+<link rel="modulepreload" href="../首页/首页-营销素材-数据.js?v=20261211-mk1" />
+<link rel="modulepreload" href="../基座/组件/script-breakdown-data.js?v=1" />
+<link rel="modulepreload" href="../基座/组件/official-roles.js" />
+<link rel="modulepreload" href="../基座/组件/effect-preset-data.js" />
+<link rel="modulepreload" href="../基座/组件/effect-preset-media.js" />
+<style>/* Shared by the home opening, workbench components and their shadow trees. */
+:root {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-dark.webp?v=b7-2");
+}
+:root[data-theme=light] {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-light.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-light.webp?v=b7-2");
+}
+@media (prefers-reduced-motion:reduce) {
+  :root,:root[data-theme=light] {--ty-busy:var(--ty-poster)}
+}
+/* Compact, alpha-only B7. Keep the existing button, content and a11y state. */
+@keyframes ty-busy-in { from{opacity:0} to{opacity:1} }
+.popt__ico[aria-busy=true], [data-send][aria-busy=true], :is(.news-tool,.ty-release):disabled .news-tool__media,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon {position:relative}
+.popt__ico[aria-busy=true] svg, [data-send][aria-busy=true] svg,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon svg.i {
+  visibility:hidden;animation:none!important;
+}
+.popt__ico[aria-busy=true]::after,[data-send][aria-busy=true]::after,
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon::after,
+.project-guide[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ty-busy) center / 24px 24px no-repeat;
+}
+[data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
+.project-guide[aria-busy=true]::after {
+  position:relative;grid-area:2/1;z-index:2;background-size:56px 56px;background-color:var(--surface-background)
+}
+.project-guide[aria-busy=true] iframe {grid-area:2/1}
+[data-ty-wait]::before {
+  content:"";display:inline-block;flex:none;vertical-align:-.3em;width:1.5em;height:1.5em;
+  margin-inline-end:4px;background:var(--ty-busy) center / contain no-repeat
+}
+@media(prefers-reduced-motion:reduce){
+  .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+  <ty-header></ty-header>
+  <ty-sidebar active="短视频"></ty-sidebar>
+
+  <main class="main main--spaced">
+    <section class="hero">
+      <header class="ec-hero"><h1 class="ec-hero__title">从商品卖点到营销作品，<em>一句话开始创作</em></h1></header>
+
+      <div class="studio studio--refined studio--detached studio--textured studio--joined-tabs sv-studio sv-studio--workshop" data-studio data-tone="film">
+      <svg class="studio__outline" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="studio-contour" />
+          <clipPath id="studio-surface-clip"><use href="#studio-contour" /></clipPath>
+          <mask id="studio-outline-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <use class="studio__outline-path" href="#studio-contour" />
+          </mask>
+        </defs>
+        <g clip-path="url(#studio-surface-clip)">
+          <foreignObject width="100%" height="100%"><div class="studio__surface"><div class="studio__tab-glow"></div></div></foreignObject>
+        </g>
+        <use class="studio__outline-base" href="#studio-contour" />
+        <g mask="url(#studio-outline-mask)">
+          <foreignObject width="100%" height="100%"><div class="studio__outline-light"></div></foreignObject>
+        </g>
+      </svg>
+      <div class="studio__body"><div class="studio__panel" id="sv-create"><div class="studio__entries">
+      <span class="studio-atmo" aria-hidden="true"><span class="studio-dots"><span></span></span></span>
+      <div class="ec-compose" data-compose>
+      <figure class="ec-ref" data-ref hidden>
+        <img alt="" data-ref-img />
+        <video muted loop playsinline preload="none" aria-hidden="true" data-ref-video></video>
+        <button type="button" class="ec-ref__pick" aria-label="上传参考视频，最多 5 个" data-ref-pick>
+          <svg class="i"><use href="#i-plus" /></svg>
+          <span class="ec-ref__pick-hint">最多 5 条</span>
+        </button>
+        <input type="file" accept="video/*" multiple hidden data-ref-file />
+        <figcaption class="ec-ref__label" data-ref-label>参考视频</figcaption>
+        <div class="ec-ref__stack" data-ref-stack></div>
+        <svg class="i ec-ref__play" aria-hidden="true"><use href="#i-play" /></svg>
+        <div class="ec-ref__actions">
+          <button type="button" class="ec-ref__btn" aria-label="预览参考视频" data-ref-preview><svg class="i"><use href="#i-eye" /></svg></button>
+          <button type="button" class="ec-ref__btn" aria-label="移除参考视频" data-replica-close><svg class="i"><use href="#i-close" /></svg></button>
+        </div>
+      </figure>
+      <form class="composer" data-composer data-creation-home>
+        <div class="composer__body">
+          <div class="composer__writing">
+            <div class="ec-slots" role="group" aria-label="添加素材">
+              <div class="ec-slot" data-ec-slot="goods" data-label="商品">
+                <button type="button" class="ec-slot__pick" aria-label="添加商品" data-ec-pick><span class="ec-slot__label">商品</span><span class="ec-slot__thumb" aria-hidden="true"><svg class="i"><use href="#i-image" /></svg></span><svg class="i ec-slot__icon" aria-hidden="true"><use href="#i-cube" /></svg></button>
+                <button type="button" class="ec-slot__clear" aria-label="移除全部商品" data-ec-clear><svg class="i" aria-hidden="true"><use href="#i-close" /></svg></button>
+              </div>
+              <div class="ec-slot" data-ec-slot="model" data-label="数字人">
+                <button type="button" class="ec-slot__pick" aria-label="添加数字人" data-ec-pick><span class="ec-slot__label">数字人</span><svg class="i ec-slot__icon" aria-hidden="true"><use href="#i-digital-human" /></svg></button>
+                <button type="button" class="ec-slot__clear" aria-label="移除数字人" data-ec-clear><svg class="i" aria-hidden="true"><use href="#i-close" /></svg></button>
+              </div>
+            </div>
+            <div class="composer__head">
+              <div class="composer__chip" data-chosen hidden>
+                <span data-chosen-label></span>
+                <button type="button" aria-label="移除已选案例" data-clear-chosen><svg class="i"><use href="#i-close" /></svg></button>
+              </div>
+            </div>
+            <div class="ec-replica-tools" data-replica-tools hidden>
+              <button type="button" class="ec-asset" data-replica-upload><svg class="i"><use href="#i-plus" /></svg>上传商品/模特</button>
+            </div>
+            <div class="ec-input">
+              <div class="ec-input__hl" aria-hidden="true" data-prompt-hl></div>
+              <textarea class="composer__input" rows="4" data-prompt placeholder=" " aria-label="电商创作需求"></textarea>
+              <span class="composer__hint" data-agent-hint><span>告诉我你想做什么，我会帮你梳理思路，一步步完成创作。</span><a class="composer__doc" href="../学院/学院-首页.html">产品手册<svg class="i" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer__bar">
+          <div class="composer__tools">
+            <button type="button" class="dropdown__trigger dropdown__trigger--toolbar" aria-label="上传参考" data-upload><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg></button>
+            <button type="button" class="dropdown__trigger dropdown__trigger--toolbar" aria-label="引用素材" data-at><svg class="i" aria-hidden="true"><use href="#i-at" /></svg></button>
+            <span class="composer__mode-slot" data-composer-mode-slot></span>
+          </div>
+          <div class="composer__mid">
+            <button type="button" class="dropdown__trigger dropdown__trigger--toolbar" aria-haspopup="dialog" aria-expanded="false" data-skill-trigger><svg class="i" aria-hidden="true"><use href="#i-skill" /></svg><span data-menu-label>技能</span><svg class="i dropdown__arrow" aria-hidden="true"><use href="#i-chevron" /></svg></button>
+            <!-- 电商不展示「创意」，只留风格；按钮留在页面里，发送时仍按默认不带创意名 -->
+            <span class="composer__group" role="group" aria-label="风格设置"><button type="button" class="dropdown__trigger dropdown__trigger--toolbar" aria-haspopup="dialog" aria-expanded="false" data-mk-trigger="idea" hidden><span data-menu-label>创意</span><svg class="i dropdown__arrow" aria-hidden="true"><use href="#i-chevron" /></svg></button><button type="button" class="dropdown__trigger dropdown__trigger--toolbar" aria-haspopup="dialog" aria-expanded="false" data-mk-trigger="style"><span data-menu-label>风格</span><svg class="i dropdown__arrow" aria-hidden="true"><use href="#i-chevron" /></svg></button></span>
+            <button type="button" class="dropdown__trigger dropdown__trigger--toolbar" aria-haspopup="dialog" aria-expanded="false" data-menu-trigger="model"><svg class="i" aria-hidden="true"><use href="#i-layers" /></svg><span class="composer__pill-pair"><span data-menu-label>智能匹配模型</span><span class="composer__pill-sep" aria-hidden="true"></span><span>创作偏好</span></span><svg class="i dropdown__arrow" aria-hidden="true"><use href="#i-chevron" /></svg></button>
+            <div class="hpref" popover="auto" data-dropdown role="dialog" aria-label="创作偏好" data-menu="model" data-hpref></div>
+            <span class="composer__gen" data-gen data-effect-presets hidden>
+              <ty-model-select drop="up" data-gen-model="image" hidden><select aria-label="图片模型"></select></ty-model-select>
+              <ty-model-select drop="up" data-gen-model="video" hidden><select aria-label="视频模型"></select></ty-model-select>
+              <ty-model-select drop="up" data-gen-model="audio" hidden><select aria-label="音频模型"></select></ty-model-select>
+            </span>
+
+          </div>
+          <div class="composer__actions">
+            <span data-composer-selectors data-default-project data-project-source="shop"></span><span class="composer__cost" hidden aria-label="预计消耗 4 积分"><svg class="i" aria-hidden="true"><use href="#i-spark" /></svg><span>4</span></span>
+            <button type="submit" class="composer__send" aria-label="开始电商创作" data-send><svg class="i"><use href="#i-arrow-up" /></svg></button>
+          </div>
+        </div>
+      </form>
+      </div>
+      </div></div></div>
+      </div>
+
+      <div class="account-rail" data-account-rail><div class="account-rail__track" data-skills role="group" aria-label="电商技能"></div></div>
+    </section>
+
+    <ty-projects title="我的项目" kind-label="营销" cover-fallback all-href="./短视频-电商-我的项目.html" hidden></ty-projects>
+
+    <!-- 商品素材替换暂时隐藏（2026-12-14），恢复时去掉 hidden -->
+    <ty-media-showcase hidden id="material-swap" class="mk-sec" data-swap href="./短视频-电商详情.html?t=商品素材替换">
+      <div class="ec-sa" slot="art" aria-hidden="true">
+        <figure class="ec-sa__card ec-sa__card--ref">
+          <figcaption class="ec-sa__label"><svg class="i"><use href="#i-film" /></svg>参考视频</figcaption>
+          <img src="./assets/营销首屏/posters/ws-perfume.jpg" alt="" />
+        </figure>
+        <svg class="ec-sa__link" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M2 14 C 34 6, 62 34, 98 24" /></svg>
+        <figure class="ec-sa__card ec-sa__card--out">
+          <figcaption class="ec-sa__label"><svg class="i"><use href="#i-sparkles" /></svg>替换成片</figcaption>
+          <img src="./assets/营销首屏/posters/ws-sneaker.jpg" alt="" />
+        </figure>
+        <p class="ec-sa__note">镜头节奏不变，<br />商品换成球鞋</p>
+      </div>
+    </ty-media-showcase>
+
+    <section class="mk-sec mk-tpl" aria-label="电商创作模板" data-tpl>
+      <div class="mk-tpl__tabs" role="tablist" aria-label="电商创作模板分类" data-tpl-tabs></div>
+      <div class="mk-tpl__grid" data-tpl-grid></div>
+    </section>
+
+  </main>
+</body>
+</html>

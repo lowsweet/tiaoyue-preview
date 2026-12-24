@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-page-level="primary">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+window.addEventListener('error', event => {
+  const node = event.target
+  if (!node || !['IMG','VIDEO','SOURCE'].includes(node.tagName)) return
+  const url = node.currentSrc || node.src
+  const prefix = location.origin + '/tiaoyue-preview/glass/'
+  if (!url || !url.startsWith(prefix)) return
+  const key = url.slice(prefix.length)
+  if (!/\/assets\/.*\.(jpg|jpeg|webp|png|svg|mp4|webm|mov)(?:\?|$)/i.test(key)) return
+  node.src = 'https://tiaoyue-guonei.vercel.app/' + key
+}, true)
+</script>
+  <meta charset="UTF-8" />
+  <script data-ty-theme-init>// 在样式表之前同步执行；正式构建直接内联，首帧不依赖基座.js 的下载。
+(() => {
+  const root = document.documentElement;
+  let theme, brand;
+  try {
+    theme = localStorage.getItem("ty-theme");
+    brand = localStorage.getItem("ty-brand-v2");
+  } catch {}
+  if (theme === "system") {
+    theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  if (theme !== "light" && theme !== "dark") theme = root.dataset.theme || "dark";
+  const requested = new URLSearchParams(location.search).get("brand");
+  if (requested === "blue" || requested === "purple") brand = requested;
+  root.dataset.theme = theme;
+  if (brand !== "purple") root.dataset.brand = "blue";
+
+  // 样式表加载前，浏览器画布和原生控件也使用相同的配色。
+  const scheme = document.createElement("meta");
+  scheme.name = "color-scheme";
+  scheme.content = theme;
+  document.head.append(scheme);
+})();
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跳跃学院</title>
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="preload" as="image" href="./assets/镜头-声音-1.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="../基座/shared-W7HQSLQ7.css" />
+  <link rel="stylesheet" href="./学院-首页.css?v=20261210-nodot12" />
+  <script src="../基座/shared-EKMLJTZK.js" defer></script>
+  <script src="./学院-数据.js?v=16-thumbnails" defer></script>
+  <script src="./学院-演示课程.js?v=11-course-feed" defer></script>
+  <script src="./学院-tabs.js?v=26-thumbnails" defer></script>
+  <script src="./学院-首页.js?v=visible-media-2" defer></script>
+<style>/* Shared by the home opening, workbench components and their shadow trees. */
+:root {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-dark.webp?v=b7-2");
+}
+:root[data-theme=light] {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-light.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-light.webp?v=b7-2");
+}
+@media (prefers-reduced-motion:reduce) {
+  :root,:root[data-theme=light] {--ty-busy:var(--ty-poster)}
+}
+/* Compact, alpha-only B7. Keep the existing button, content and a11y state. */
+@keyframes ty-busy-in { from{opacity:0} to{opacity:1} }
+.popt__ico[aria-busy=true], [data-send][aria-busy=true], :is(.news-tool,.ty-release):disabled .news-tool__media,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon {position:relative}
+.popt__ico[aria-busy=true] svg, [data-send][aria-busy=true] svg,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon svg.i {
+  visibility:hidden;animation:none!important;
+}
+.popt__ico[aria-busy=true]::after,[data-send][aria-busy=true]::after,
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon::after,
+.project-guide[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ty-busy) center / 24px 24px no-repeat;
+}
+[data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
+.project-guide[aria-busy=true]::after {
+  position:relative;grid-area:2/1;z-index:2;background-size:56px 56px;background-color:var(--surface-background)
+}
+.project-guide[aria-busy=true] iframe {grid-area:2/1}
+[data-ty-wait]::before {
+  content:"";display:inline-block;flex:none;vertical-align:-.3em;width:1.5em;height:1.5em;
+  margin-inline-end:4px;background:var(--ty-busy) center / contain no-repeat
+}
+@media(prefers-reduced-motion:reduce){
+  .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+  <ty-header></ty-header>
+  <ty-sidebar active="跳跃学院"></ty-sidebar>
+
+  <main class="main ac">
+    <h1 class="ac-sr" data-academy-title>跳跃学院</h1>
+
+    <div class="ac-stage">
+      <section class="ac-hero" aria-roledescription="carousel" aria-label="学院推荐" data-at="0" data-hero>
+        <div class="ac-hero__media" aria-hidden="true">
+          <img class="ac-hero__video is-on" src="./assets/镜头-声音-1.jpg" alt="" fetchpriority="high" data-hero-poster />
+          <video class="ac-hero__video" muted playsinline preload="none" data-hero-video></video>
+          <video class="ac-hero__video" muted playsinline preload="none" data-hero-video></video>
+        </div>
+        <div class="ac-hero__slide is-on" data-slide="0">
+          <div class="ac-hero__body">
+            <p class="ac-hero__eyebrow"><span class="ac-hero__tag">AIGC 超创学院 · 二期新课</span><span class="ac-hero__now"><i class="ac-hero__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>正在直播</span></p>
+            <h2 class="ac-hero__title" id="ac-hero-title"><span>从一声音效，</span><span>到一场<em>好戏</em>。</span></h2>
+            <dl class="ac-hero__stats">
+              <div><dt>33+</dt><dd>节实战课 · 持续更新</dd></div>
+              <div><dt>3</dt><dd>位一线导演授课</dd></div>
+              <div><dt>1413万</dt><dd>讲师作品获赞</dd></div>
+            </dl>
+            <div class="ac-hero__actions">
+              <a class="btn btn--large btn--primary ac-hero__start" href="./学院-课程详情.html?id=aigc-s2-sound-to-drama&amp;ch=1"><span class="ac-hero__start-icon" aria-hidden="true"><svg class="i"><use href="#i-play-fill" /></svg></span>开始学习</a>
+              <a class="btn btn--large btn--outline ac-hero__more" href="./学院-课程详情.html?id=aigc-s2-sound-to-drama&amp;tab=intro">了解课程<svg class="i" aria-hidden="true"><use href="#i-arrow-right-s" /></svg></a>
+              <div class="ac-hero__tutors">
+                <span class="ac-hero__faces" aria-hidden="true"><img src="./assets/讲师-旧梦留声机.jpg" alt="" /><img src="./assets/讲师-嘉豪幻想局.jpg" alt="" /><img src="./assets/讲师-林小婉呀.jpg" alt="" /></span>
+                <span class="ac-hero__tutor-text"><b>旧梦留声机、嘉豪幻想局、林小婉呀</b><small>跳跃视界签约导演 · 叙事结构专家</small></span>
+              </div>
+            </div>
+          </div>
+          <aside class="ac-hero__chapters" aria-label="课程章节">
+            <p class="ac-hero__chapters-title"><span>章节预告</span><span class="ac-hero__chapters-index" data-hero-index>01 / 03</span></p>
+            <ol>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="0" data-shots="镜头-声音-1,镜头-声音-2,镜头-声音-3,镜头-声音-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">01</span><b class="ac-hero__ch-name">声音设计</b><span class="ac-hero__ch-time">12:40</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">让画面先响起来 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="1" data-shots="镜头-分镜-1,镜头-分镜-3,镜头-分镜-2,镜头-分镜-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">02</span><b class="ac-hero__ch-name">分镜调度</b><span class="ac-hero__ch-time">18:05</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">镜头怎么讲故事 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="2" data-shots="镜头-剪辑-1,镜头-剪辑-2,镜头-剪辑-3,镜头-剪辑-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">03</span><b class="ac-hero__ch-name">成片剪辑</b><span class="ac-hero__ch-time">21:30</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">把素材剪成一场好戏 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+            </ol>
+          </aside>
+        </div>
+        <div class="ac-hero__slide" data-slide="1" aria-hidden="true" inert>
+          <div class="ac-hero__body">
+            <p class="ac-hero__eyebrow"><span class="ac-hero__tag">大师精选课 · FROM ZERO</span><span class="ac-hero__now"><i class="ac-hero__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>会员免费学</span></p>
+            <p class="ac-hero__title"><span>0 基础起步，</span><span>先拍<em>一条成片</em>。</span></p>
+            <dl class="ac-hero__stats">
+              <div><dt>0 门槛</dt><dd>不用会剪辑</dd></div>
+              <div><dt>0 脚本</dt><dd>不用会写脚本</dd></div>
+              <div><dt>1 条</dt><dd>从零到第一条成片</dd></div>
+            </dl>
+            <div class="ac-hero__actions">
+              <a class="btn btn--large btn--primary ac-hero__start" href="./学院-课程详情.html?id=vip-zero-first-film&amp;ch=1"><span class="ac-hero__start-icon" aria-hidden="true"><svg class="i"><use href="#i-play-fill" /></svg></span>开始学习</a>
+              <a class="btn btn--large btn--outline ac-hero__more" href="./学院-课程详情.html?id=vip-zero-first-film&amp;tab=intro">了解课程<svg class="i" aria-hidden="true"><use href="#i-arrow-right-s" /></svg></a>
+              <div class="ac-hero__tutors">
+                <span class="ac-hero__faces" aria-hidden="true"><img data-src="../基座/assets/首页tab/mcn/avatar-04.jpg" alt="" /><img data-src="../基座/assets/首页tab/mcn/avatar-01.jpg" alt="" /></span>
+                <span class="ac-hero__tutor-text"><b>芋见佳、本初</b><small>跳跃学院内部讲师</small></span>
+              </div>
+            </div>
+          </div>
+          <aside class="ac-hero__chapters" aria-label="课程章节">
+            <p class="ac-hero__chapters-title"><span>章节预告</span><span class="ac-hero__chapters-index" data-hero-index>01 / 03</span></p>
+            <ol>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="0" data-shots="镜头-拍摄-1,镜头-拍摄-2,镜头-拍摄-3,镜头-拍摄-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">01</span><b class="ac-hero__ch-name">拿起就拍</b><span class="ac-hero__ch-time">06:20</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">手机也能拍出电影感 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="1" data-shots="镜头-光影-1,镜头-光影-2,镜头-光影-3,镜头-光影-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">02</span><b class="ac-hero__ch-name">光影构图</b><span class="ac-hero__ch-time">09:45</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">一束光决定画面情绪 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="2" data-shots="镜头-成片-1,镜头-成片-2,镜头-成片-3,镜头-成片-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">03</span><b class="ac-hero__ch-name">剪出第一条</b><span class="ac-hero__ch-time">11:10</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">从素材到第一条成片 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+            </ol>
+          </aside>
+        </div>
+        <div class="ac-hero__slide" data-slide="2" aria-hidden="true" inert>
+          <div class="ac-hero__body">
+            <p class="ac-hero__eyebrow"><span class="ac-hero__tag">全球短剧共创计划 · TIAOYUE × NETSHORT</span><span class="ac-hero__now"><i class="ac-hero__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>报名中</span></p>
+            <p class="ac-hero__title"><span>你出内容，</span><span>我们出<em>流量</em>。</span></p>
+            <dl class="ac-hero__stats">
+              <div><dt>30 天</dt><dd>创作者上线分成收益</dd></div>
+              <div><dt>¥1,000,000</dt><dd>共创收益池</dd></div>
+              <div><dt>全球</dt><dd>一起做爆款短剧</dd></div>
+            </dl>
+            <div class="ac-hero__actions">
+              <a class="btn btn--large btn--primary ac-hero__start" href="https://mp.weixin.qq.com/s/I5dncpUvO3244L6VB34i5Q" target="_blank" rel="noopener"><span class="ac-hero__start-icon" aria-hidden="true"><svg class="i"><use href="#i-arrow-right-up" /></svg></span>立即参与</a>
+              <a class="btn btn--large btn--outline ac-hero__more" href="#ac-feed">了解计划<svg class="i" aria-hidden="true"><use href="#i-arrow-right-s" /></svg></a>
+              <div class="ac-hero__tutors">
+                <span class="ac-hero__faces" aria-hidden="true"><img data-src="./assets/镜头-人设-1.jpg" alt="" /><img data-src="./assets/镜头-人设-3.jpg" alt="" /><img data-src="./assets/镜头-人设-4.jpg" alt="" /></span>
+                <span class="ac-hero__tutor-text"><b>TIAOYUE × NETSHORT 联合发起</b><small>这里都有你想要的舞台</small></span>
+              </div>
+            </div>
+          </div>
+          <aside class="ac-hero__chapters" aria-label="课程章节">
+            <p class="ac-hero__chapters-title"><span>章节预告</span><span class="ac-hero__chapters-index" data-hero-index>01 / 03</span></p>
+            <ol>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="0" data-shots="镜头-都市-1,镜头-都市-2,镜头-都市-3,镜头-都市-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">01</span><b class="ac-hero__ch-name">爆款选题</b><span class="ac-hero__ch-time">08:30</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">城市里的每个故事都是选题 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="1" data-shots="镜头-人设-1,镜头-人设-2,镜头-人设-3,镜头-人设-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">02</span><b class="ac-hero__ch-name">人设冲突</b><span class="ac-hero__ch-time">14:15</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">让角色一出场就有戏 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="2" data-shots="镜头-霓虹-1,镜头-霓虹-2,镜头-霓虹-3,镜头-霓虹-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">03</span><b class="ac-hero__ch-name">全网分发</b><span class="ac-hero__ch-time">10:50</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">上线 30 天开始分成 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+            </ol>
+          </aside>
+        </div>
+        <div class="ac-hero__slide" data-slide="3" aria-hidden="true" inert>
+          <div class="ac-hero__body">
+            <p class="ac-hero__eyebrow"><span class="ac-hero__tag">学员实战案例 · 独立创作</span><span class="ac-hero__now"><i class="ac-hero__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>热播中</span></p>
+            <p class="ac-hero__title"><span>半个月，</span><span>登顶<em>新剧榜</em>。</span></p>
+            <dl class="ac-hero__stats">
+              <div><dt>4142万</dt><dd>热度</dd></div>
+              <div><dt>137</dt><dd>总集数</dd></div>
+              <div><dt>半个月</dt><dd>制作周期</dd></div>
+            </dl>
+            <div class="ac-hero__actions">
+              <a class="btn btn--large btn--primary ac-hero__start" href="https://mp.weixin.qq.com/s/s-V9Mjwtl1lTISmiPh8BNw" target="_blank" rel="noopener"><span class="ac-hero__start-icon" aria-hidden="true"><svg class="i"><use href="#i-play-fill" /></svg></span>看案例</a>
+              <a class="btn btn--large btn--outline ac-hero__more" href="#ac-feed">了解课程<svg class="i" aria-hidden="true"><use href="#i-arrow-right-s" /></svg></a>
+              <div class="ac-hero__tutors">
+                <span class="ac-hero__faces" aria-hidden="true"><img data-src="./assets/镜头-古风-4.jpg" alt="" /><img data-src="./assets/镜头-特效-3.jpg" alt="" /></span>
+                <span class="ac-hero__tutor-text"><b>《我老婆是玄学大佬》</b><small>学员独立创作 · 新剧榜第 1 名</small></span>
+              </div>
+            </div>
+          </div>
+          <aside class="ac-hero__chapters" aria-label="课程章节">
+            <p class="ac-hero__chapters-title"><span>章节预告</span><span class="ac-hero__chapters-index" data-hero-index>01 / 03</span></p>
+            <ol>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="0" data-shots="镜头-古风-1,镜头-古风-2,镜头-古风-3,镜头-古风-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">01</span><b class="ac-hero__ch-name">世界观搭建</b><span class="ac-hero__ch-time">16:40</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">灯笼、庙宇与玄学设定 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="1" data-shots="镜头-特效-1,镜头-特效-2,镜头-特效-3,镜头-特效-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">02</span><b class="ac-hero__ch-name">符咒特效</b><span class="ac-hero__ch-time">13:25</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">金光与火焰怎么做出来 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+              <li><button type="button" class="ac-hero__ch" data-hero-ch="2" data-shots="镜头-名场面-1,镜头-名场面-2,镜头-名场面-3,镜头-名场面-4">
+                <span class="ac-hero__ch-head"><span class="ac-hero__ch-no">03</span><b class="ac-hero__ch-name">名场面复盘</b><span class="ac-hero__ch-time">19:05</span></span>
+                <span class="ac-hero__ch-more"><span class="ac-hero__ch-inner"><span class="ac-hero__ch-desc">137 集里最燃的几场戏 · 4 个分镜</span><span class="ac-hero__shots" aria-hidden="true"><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span><span class="ac-hero__shot"></span></span></span></span>
+              </button></li>
+            </ol>
+          </aside>
+        </div>
+      </section>
+      <nav class="ac-stage__rail" aria-label="切换轮播">
+        <button type="button" class="ac-stage__thumb is-on" aria-label="超创学院 · 二期新课" aria-current="true" data-hero-slide="0"><img src="./assets/镜头-声音-2.jpg" alt="" /><span>超创学院 · 二期新课</span></button>
+        <button type="button" class="ac-stage__thumb" aria-label="大师精选课" data-hero-slide="1"><img src="./assets/镜头-拍摄-1.jpg" alt="" /><span>大师精选课</span></button>
+        <button type="button" class="ac-stage__thumb" aria-label="短剧共创计划" data-hero-slide="2"><img src="./assets/镜头-霓虹-2.jpg" alt="" /><span>短剧共创计划</span></button>
+        <button type="button" class="ac-stage__thumb" aria-label="学员实战案例" data-hero-slide="3"><img src="./assets/镜头-古风-3.jpg" alt="" /><span>学员实战案例</span></button>
+      </nav>
+    </div>
+
+    <section class="ac-recent" id="ac-recent" aria-labelledby="ac-recent-title" data-recent>
+      <div class="ac-block__head">
+        <h2 class="ac-block__title" id="ac-recent-title">学习记录</h2>
+        <button type="button" class="ac-block__more section__more" hidden data-recent-more>全部</button>
+      </div>
+      <div class="ac-recent__list" data-recent-list></div>
+      <p class="ac-recent__empty" hidden data-recent-empty><ty-empty type="no-history">还没有学习记录，挑一门课开始学吧</ty-empty></p>
+    </section>
+
+    <section class="ac-promos" aria-labelledby="ac-promos-title" data-lives-sec>
+      <div class="ac-block__head">
+        <h2 class="ac-block__title" id="ac-promos-title">学院活动预告</h2>
+        <p class="ac-block__meta" data-lives-meta></p>
+        <div class="ac-promos__nav" data-lives-nav>
+          <button type="button" class="btn btn--back" aria-label="上一张"><svg class="i" aria-hidden="true"><use href="#i-chevron-l" /></svg></button>
+          <button type="button" class="btn btn--back" aria-label="下一张"><svg class="i" aria-hidden="true"><use href="#i-chevron-r" /></svg></button>
+        </div>
+      </div>
+      <div class="ac-promos__body">
+        <div class="ac-promos__rail" data-lives></div>
+      </div>
+    </section>
+
+    <section class="ac-feed htabs--manual" id="ac-feed" aria-label="课程" data-feed>
+      <div class="ac-feed__head" data-feed-head>
+        <div class="htabs__tabs ac-feed__tabs" role="tablist" aria-label="课程分类" data-feed-tabs></div>
+        <div class="htabs__chips ac-feed__chips" role="group" aria-label="课程类型" data-feed-chips>
+          <button type="button" data-type="">全部</button>
+          <button type="button" data-type="VIDEO">视频课</button>
+          <button type="button" data-type="ARTICLE">图文课</button>
+        </div>
+      </div>
+      <div class="ac-grid" id="ac-feed-grid" role="tabpanel" data-feed-grid></div>
+      <ty-empty type="project" hidden data-feed-empty></ty-empty>
+      <div class="ac-feed__more" data-feed-more aria-hidden="true" hidden></div>
+    </section>
+  </main>
+
+  <div class="modal-mask" hidden data-records-mask>
+    <div class="modal modal--action ac-records" role="dialog" aria-modal="true" aria-labelledby="ac-records-title" style="--modal-w: 560px">
+      <header class="modal__head">
+        <div class="modal__heading">
+          <h2 class="modal__title" id="ac-records-title">学习记录</h2>
+          <p class="modal__sub" data-records-sub></p>
+        </div>
+        <button type="button" class="modal__close" aria-label="关闭" data-records-close><svg class="i"><use href="#i-close" /></svg></button>
+      </header>
+      <div class="modal__body ac-records__body" data-records-list></div>
+    </div>
+  </div>
+
+  <div class="modal-mask" hidden data-live-mask>
+    <div class="modal modal--action ac-live-modal" role="dialog" aria-modal="true" aria-labelledby="ac-live-title" style="--modal-w: 360px" data-live-modal>
+      <header class="modal__head">
+        <div class="modal__heading">
+          <h2 class="modal__title" id="ac-live-title">预约参与</h2>
+          <p class="modal__sub" data-live-sub>开播第一时间提醒你</p>
+        </div>
+        <button type="button" class="modal__close" aria-label="关闭" data-live-close><svg class="i"><use href="#i-close" /></svg></button>
+      </header>
+      <div class="modal__body ac-live-qr">
+        <img alt="直播二维码" data-live-qr />
+        <p class="ac-live-qr__hint" data-live-hint>微信扫码预约，开播不错过</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 80" fill-rule="evenodd">
+  <defs>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="46">
+      <stop stop-opacity=".84"/>
+      <stop offset="1" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="front" x2=".28" y2="1">
+      <stop/>
+      <stop offset="1" stop-opacity=".14"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#back)">
+    <path transform="rotate(-17 36 29)" d="M13 7H59Q66 7 66 14V45Q66 52 59 52H13Q6 52 6 45V14Q6 7 13 7ZM54 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM10 42L21 19Q23 15 27 19L35 27L42 23Q44 21 47 25L61 48H10Z"/>
+  </g>
+  <g fill="url(#front)">
+    <path transform="rotate(12 48 52)" d="M22 30H74Q78 30 78 34V70Q78 74 74 74H22Q18 74 18 70V34Q18 30 22 30ZM43 45Q43 41 47 43L58 50Q61 52 58 55L47 62Q43 64 43 60Z"/>
+  </g>
+</svg>

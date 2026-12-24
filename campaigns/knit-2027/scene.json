@@ -1,0 +1,53 @@
+{
+  "image": "city.webp",
+  "label": "节日氛围",
+  "atlas": [406, 467],
+  "sky": { "light": "#c4eaff", "dark": "#103679" },
+  "tint": { "light": "#ffffff60", "dark": "#20499c46" },
+  "sprites": {
+    "skyline": [0,0,160,100],
+    "horizon": [0,208,406,48],
+    "hills": [0,256,406,76],
+    "valley": [0,332,406,135],
+    "bank": [166,128,174,36],
+    "midnight": [164,0,160,100],
+    "red": [328,0,18,30],
+    "redArm": [346,0,13,16],
+    "blue": [364,0,18,30],
+    "blueArm": [382,0,13,16],
+    "yellow": [328,32,18,30],
+    "yellowArm": [346,32,13,16],
+    "ruby": [0,104,52,52],
+    "amber": [54,104,52,52],
+    "ice": [108,104,52,52],
+    "cap": [166,105,50,12],
+    "small": [222,105,36,12],
+    "star": [270,104,20,24],
+    "flake": [300,104,20,20],
+    "pink": [368,40,8,10],
+    "honey": [380,40,8,10],
+    "stitch": [392,40,8,10]
+  },
+  "bank": "bank",
+  "horizon": "horizon",
+  "left": {
+    "base": "skyline",
+    "bursts": [["amber", 67, 27, 0.83, 0, 0.82], ["ruby", 133, 23, 0.71, 2.1]],
+    "people": [["red", 3, 63], ["blue", 18, 64]],
+    "digits": { "text": "2027", "origin": [0,164], "cell": [30,40], "position": [36,53], "step": 28 }
+  },
+  "right": {
+    "base": "midnight",
+    "bursts": [["ruby", 26, 23, 0.81, 0.9], ["amber", 112, 23, 0.65, 4.5, 0.19], ["ice", 145, 33, 0.59, 5.2, 0.76]],
+    "people": [["red", 10, 62], ["yellow", 31, 64]]
+  },
+  "caps": {
+    "film": ["small", 0.24, -11],
+    "script": ["cap", 0.5, 0],
+    "ec": ["small", 0.76, 10]
+  },
+  "selected": "star",
+  "skyDetails": [["honey", 1.6, 24], ["pink", 15, 34], ["honey", 32, 21], ["pink", 66, 27], ["honey", 84, 27], ["pink", 98, 31]],
+  "trim": ["honey", "stitch"],
+  "snow": { "large": "flake", "count": 30, "period": 8, "banks": "hills", "valley": "valley" }
+}

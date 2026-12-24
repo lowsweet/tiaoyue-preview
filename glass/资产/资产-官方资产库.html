@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-page-level="primary">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+window.addEventListener('error', event => {
+  const node = event.target
+  if (!node || !['IMG','VIDEO','SOURCE'].includes(node.tagName)) return
+  const url = node.currentSrc || node.src
+  const prefix = location.origin + '/tiaoyue-preview/glass/'
+  if (!url || !url.startsWith(prefix)) return
+  const key = url.slice(prefix.length)
+  if (!/\/assets\/.*\.(jpg|jpeg|webp|png|svg|mp4|webm|mov)(?:\?|$)/i.test(key)) return
+  node.src = 'https://tiaoyue-guonei.vercel.app/' + key
+}, true)
+</script>
+  <meta charset="UTF-8" />
+  <script data-ty-theme-init>// 在样式表之前同步执行；正式构建直接内联，首帧不依赖基座.js 的下载。
+(() => {
+  const root = document.documentElement;
+  let theme, brand;
+  try {
+    theme = localStorage.getItem("ty-theme");
+    brand = localStorage.getItem("ty-brand-v2");
+  } catch {}
+  if (theme === "system") {
+    theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  if (theme !== "light" && theme !== "dark") theme = root.dataset.theme || "dark";
+  const requested = new URLSearchParams(location.search).get("brand");
+  if (requested === "blue" || requested === "purple") brand = requested;
+  root.dataset.theme = theme;
+  if (brand !== "purple") root.dataset.brand = "blue";
+
+  // 样式表加载前，浏览器画布和原生控件也使用相同的配色。
+  const scheme = document.createElement("meta");
+  scheme.name = "color-scheme";
+  scheme.content = theme;
+  document.head.append(scheme);
+})();
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>资产 · 官方资产库</title>
+  <link rel="stylesheet" href="../基座/shared-W7HQSLQ7.css" />
+  <link rel="stylesheet" href="./资产-公共.css?v=20261216-overlay" />
+  <link rel="stylesheet" href="./资产-官方资产库.css?v=20261216-overlay" />
+  <script src="../基座/shared-EKMLJTZK.js"></script>
+  <script type="module" src="../基座/组件/like-button.js?v=5-one"></script>
+  <script src="../基座/组件/image-viewer.js?v=5" defer></script>
+  <script src="./资产-公共.js?v=20261212-logo-white" defer></script>
+  <script src="./资产-官方资产库-数据.js?v=5" defer></script>
+  <script src="./资产-官方资产库.js?v=20261212-logo-white" defer></script>
+  <link rel="stylesheet" href="./资产-选用.css?v=30-trim" />
+  <script src="./资产-选用.js?v=13-panel" defer></script>
+<link rel="modulepreload" href="../基座/组件/like-motion.js" />
+<style>/* Shared by the home opening, workbench components and their shadow trees. */
+:root {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-dark.webp?v=b7-2");
+}
+:root[data-theme=light] {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-light.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-light.webp?v=b7-2");
+}
+@media (prefers-reduced-motion:reduce) {
+  :root,:root[data-theme=light] {--ty-busy:var(--ty-poster)}
+}
+/* Compact, alpha-only B7. Keep the existing button, content and a11y state. */
+@keyframes ty-busy-in { from{opacity:0} to{opacity:1} }
+.popt__ico[aria-busy=true], [data-send][aria-busy=true], :is(.news-tool,.ty-release):disabled .news-tool__media,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon {position:relative}
+.popt__ico[aria-busy=true] svg, [data-send][aria-busy=true] svg,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon svg.i {
+  visibility:hidden;animation:none!important;
+}
+.popt__ico[aria-busy=true]::after,[data-send][aria-busy=true]::after,
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon::after,
+.project-guide[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ty-busy) center / 24px 24px no-repeat;
+}
+[data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
+.project-guide[aria-busy=true]::after {
+  position:relative;grid-area:2/1;z-index:2;background-size:56px 56px;background-color:var(--surface-background)
+}
+.project-guide[aria-busy=true] iframe {grid-area:2/1}
+[data-ty-wait]::before {
+  content:"";display:inline-block;flex:none;vertical-align:-.3em;width:1.5em;height:1.5em;
+  margin-inline-end:4px;background:var(--ty-busy) center / contain no-repeat
+}
+@media(prefers-reduced-motion:reduce){
+  .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+  <ty-header></ty-header>
+  <ty-sidebar active="资产"></ty-sidebar>
+
+  <main class="main asset-page lib">
+    <div class="lib__top">
+      <nav class="asset-tabs" aria-label="资产库">
+      <a class="asset-tabs__tab" href="./资产-官方资产库.html" aria-current="page">官方资产库</a>
+      <a class="asset-tabs__tab" href="./资产-我的收藏.html">我的收藏</a>
+      <a class="asset-tabs__tab" href="./资产-项目资产.html">项目资产<span class="asset-tabs__badge">团队复用</span></a>
+      <a class="asset-tabs__tab" href="./资产-艺人库.html">艺人库</a>
+      </nav>
+      <button type="button" class="ghost ghost--muted lib__rights" data-tooltip-rich aria-describedby="asset-rights-tip">资产版权说明<svg class="i" aria-hidden="true"><use href="#i-info" /></svg><span class="tooltip-bubble rights-tip" role="tooltip" id="asset-rights-tip"><b>资产版权说明</b><p>所有官方资产由跳跃视界提供。仅限平台内使用，禁止下载、导出、平台外使用或商用。详见<a href="#">《跳跃视界用户协议》</a></p></span></button>
+    </div>
+
+    <section class="lib__browse" data-browse>
+      <div class="lib__bar">
+        <div class="htabs__chips" role="toolbar" aria-label="资产来源" data-source>
+          <button type="button" class="is-on" aria-pressed="true" data-type="海外AI真人">海外AI真人</button>
+          <button type="button" aria-pressed="false" data-type="海外3D漫">海外3D漫</button>
+          <button type="button" aria-pressed="false" data-type="海外2D漫">海外2D漫</button>
+          <button type="button" aria-pressed="false" data-type="国内AI真人">国内AI真人</button>
+          <button type="button" aria-pressed="false" data-type="国内3D漫">国内3D漫</button>
+          <button type="button" aria-pressed="false" data-type="国内2D漫">国内2D漫</button>
+        </div>
+        <div class="lib__finds">
+          <form class="htabs__search lib__proj" role="search" data-proj-form>
+            <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+            <input type="search" placeholder="搜索项目名称" aria-label="搜索项目名称" autocomplete="off" data-proj />
+          </form>
+          <form class="htabs__search lib__find" role="search" data-search>
+            <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+            <input type="search" placeholder="搜索资产" aria-label="搜索资产名称或描述" autocomplete="off" data-q />
+            <span class="lib__pic-slot">
+              <button type="button" class="lib__pic" aria-label="以图搜图" data-tip="以图搜图" data-pic><svg class="i"><use href="#i-image-plus" /></svg></button>
+              <span class="lib__shot" data-shot hidden><img alt="搜索用的图片" data-shot-img /><button type="button" class="lib__shot-x" aria-label="移除图片" data-shot-x><svg class="i"><use href="#i-close" /></svg></button></span>
+            </span>
+            <button type="submit" class="lib__ai" data-ai><svg class="i" aria-hidden="true"><use href="#i-sparkles" /></svg>AI搜索</button>
+            <input type="file" accept="image/*" hidden data-pic-file />
+          </form>
+        </div>
+      </div>
+
+      <div class="lib__cats" role="tablist" aria-label="资产大类" data-cats>
+        <button type="button" role="tab" aria-selected="true" data-cat="person"><span class="lib__cat-txt"><b>人物</b><small data-cat-count></small></span><img class="lib__cat-art" src="./assets/资产-大类-人物.png" alt="" /></button>
+        <button type="button" role="tab" aria-selected="false" data-cat="cloth"><span class="lib__cat-txt"><b>服装</b><small data-cat-count></small></span><img class="lib__cat-art" src="./assets/资产-大类-服装.png" alt="" /></button>
+        <button type="button" role="tab" aria-selected="false" data-cat="scene"><span class="lib__cat-txt"><b>场景</b><small data-cat-count></small></span><img class="lib__cat-art" src="./assets/资产-大类-场景.png?v=2" alt="" /></button>
+        <button type="button" role="tab" aria-selected="false" data-cat="prop"><span class="lib__cat-txt"><b>道具</b><small data-cat-count></small></span><img class="lib__cat-art" src="./assets/资产-大类-道具.png?v=3" alt="" /></button>
+      </div>
+
+      <div class="lib__res">
+        <div class="lib__filters">
+          <button type="button" class="lib__ft-btn" aria-expanded="false" aria-controls="lib-facet" data-ft-toggle><svg class="i" aria-hidden="true"><use href="#i-panel-left" /></svg>标签筛选<svg class="i" aria-hidden="true"><use href="#i-chevron" /></svg></button>
+          <p class="lib__count" data-count></p>
+          <div class="lib__chips" aria-label="已选条件" data-sel></div>
+        </div>
+        <div class="lib__body">
+          <aside class="ft" id="lib-facet" aria-label="标签筛选" data-facet hidden></aside>
+          <div class="lib__main">
+            <div class="htabs__grid lib__grid" data-grid></div>
+            <ty-empty class="lib__empty" type="project" data-empty hidden><span>暂无符合条件的资产</span></ty-empty>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ld" aria-label="资产详情" data-detail hidden></section>
+  </main>
+</body>
+</html>

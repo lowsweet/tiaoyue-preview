@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+window.addEventListener('error', event => {
+  const node = event.target
+  if (!node || !['IMG','VIDEO','SOURCE'].includes(node.tagName)) return
+  const url = node.currentSrc || node.src
+  const prefix = location.origin + '/tiaoyue-preview/glass/'
+  if (!url || !url.startsWith(prefix)) return
+  const key = url.slice(prefix.length)
+  if (!/\/assets\/.*\.(jpg|jpeg|webp|png|svg|mp4|webm|mov)(?:\?|$)/i.test(key)) return
+  node.src = 'https://tiaoyue-guonei.vercel.app/' + key
+}, true)
+</script>
+  <meta charset="UTF-8" />
+  <script data-ty-theme-init>// 在样式表之前同步执行；正式构建直接内联，首帧不依赖基座.js 的下载。
+(() => {
+  const root = document.documentElement;
+  let theme, brand;
+  try {
+    theme = localStorage.getItem("ty-theme");
+    brand = localStorage.getItem("ty-brand-v2");
+  } catch {}
+  if (theme === "system") {
+    theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  if (theme !== "light" && theme !== "dark") theme = root.dataset.theme || "dark";
+  const requested = new URLSearchParams(location.search).get("brand");
+  if (requested === "blue" || requested === "purple") brand = requested;
+  root.dataset.theme = theme;
+  if (brand !== "purple") root.dataset.brand = "blue";
+
+  // 样式表加载前，浏览器画布和原生控件也使用相同的配色。
+  const scheme = document.createElement("meta");
+  scheme.name = "color-scheme";
+  scheme.content = theme;
+  document.head.append(scheme);
+})();
+</script>
+  <meta name="viewport" content="width=1920" />
+  <title>画布 · 首页</title>
+  <link rel="stylesheet" href="../基座/shared-W7HQSLQ7.css" />
+  <link rel="stylesheet" href="shared-2HJADJNL.css" />
+  
+  <script src="../基座/shared-EKMLJTZK.js" defer></script>
+  <script src="../首页/首页-作品数据.js?v=light-showcase" defer></script>
+  <script src="./画布-素材地址.js?v=1"></script>
+  <script src="./画布-项目数据.js?v=20261224-team"></script>
+  <script src="./画布-新建选项目.js?v=20261216-expand-row" defer></script>
+  <script type="module" src="../基座/组件/projects.js?v=20261214-wait-ty"></script>
+<link rel="modulepreload" href="../基座/组件/agent-chat.js?v=20261218-gap2" />
+<link rel="modulepreload" href="画布-Agent-model.mjs?v=20261211-home-cp" />
+<link rel="modulepreload" href="../基座/组件/chat-feedback.js?v=gap2" />
+<link rel="modulepreload" href="../基座/组件/agent-recommendations.js?v=film-4" />
+<link rel="modulepreload" href="../基座/组件/chat-reply-actions.js?v=20261218-votes14" />
+<link rel="modulepreload" href="../基座/组件/skill-picker.js?v=20261214-list-use" />
+<link rel="modulepreload" href="../基座/组件/skill-gallery.js?v=20261209-skp-cover" />
+<link rel="modulepreload" href="画布-Agent-script.mjs" />
+<link rel="modulepreload" href="画布-Agent-brief.mjs?v=20261126-storyboard-sequence" />
+<link rel="modulepreload" href="画布-Agent-product.mjs?v=20261126-media-source" />
+<link rel="modulepreload" href="../基座/组件/chat-cost-detail.js" />
+<link rel="modulepreload" href="../基座/组件/chat-choice-card.js?v=20261130-compact-result" />
+<link rel="modulepreload" href="../基座/组件/like-motion.js?v=14" />
+<link rel="modulepreload" href="../基座/组件/like-button.js?v=20261126-skill-gallery-side" />
+<link rel="modulepreload" href="画布-Agent-storyboard-project.mjs" />
+<link rel="modulepreload" href="../基座/组件/like-motion.js" />
+<style>/* Shared by the home opening, workbench components and their shadow trees. */
+:root {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-dark.webp?v=b7-2");
+}
+:root[data-theme=light] {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-light.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-light.webp?v=b7-2");
+}
+@media (prefers-reduced-motion:reduce) {
+  :root,:root[data-theme=light] {--ty-busy:var(--ty-poster)}
+}
+/* Compact, alpha-only B7. Keep the existing button, content and a11y state. */
+@keyframes ty-busy-in { from{opacity:0} to{opacity:1} }
+.popt__ico[aria-busy=true], [data-send][aria-busy=true], :is(.news-tool,.ty-release):disabled .news-tool__media,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon {position:relative}
+.popt__ico[aria-busy=true] svg, [data-send][aria-busy=true] svg,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon svg.i {
+  visibility:hidden;animation:none!important;
+}
+.popt__ico[aria-busy=true]::after,[data-send][aria-busy=true]::after,
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon::after,
+.project-guide[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ty-busy) center / 24px 24px no-repeat;
+}
+[data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
+.project-guide[aria-busy=true]::after {
+  position:relative;grid-area:2/1;z-index:2;background-size:56px 56px;background-color:var(--surface-background)
+}
+.project-guide[aria-busy=true] iframe {grid-area:2/1}
+[data-ty-wait]::before {
+  content:"";display:inline-block;flex:none;vertical-align:-.3em;width:1.5em;height:1.5em;
+  margin-inline-end:4px;background:var(--ty-busy) center / contain no-repeat
+}
+@media(prefers-reduced-motion:reduce){
+  .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+  <div class="home-glow" aria-hidden="true">
+    <div class="home-glow__purple"></div>
+    <div class="home-glow__blue"></div>
+  </div>
+
+  <ty-header></ty-header>
+  <ty-sidebar active="画布"></ty-sidebar>
+
+  <main class="main home">
+    <section class="ch-hero" aria-label="开始创作">
+      <h1 class="ch-hero__title">无限画布，<em>自由创作</em></h1>
+
+      <div class="ch-start-wrap">
+      <a class="section__more ch-start__all" href="./画布-我的项目.html">查看全部<svg class="i" aria-hidden="true"><use href="#i-chevron-r" /></svg></a>
+      <div class="ch-start">
+      <a class="ch-new" href="./画布.html?new" aria-label="新建画布">
+        <span class="ch-new__stage" aria-hidden="true">
+          <svg class="ch-new__lines" viewBox="0 0 920 140">
+            <defs>
+              <linearGradient id="ch-out-l" x1="1" x2="0" y1="0" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity=".08" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></linearGradient>
+              <linearGradient id="ch-out-r" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity=".08" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></linearGradient>
+            </defs>
+            <g stroke="url(#ch-out-l)"><path class="ch-new__out" d="M126 46 C80 46 50 22 0 16" /><path class="ch-new__out" d="M216 114 C160 114 110 130 16 136" /></g>
+            <g stroke="url(#ch-out-r)"><path class="ch-new__out" d="M794 46 C840 46 870 22 920 16" /><path class="ch-new__out" d="M704 114 C760 114 810 130 904 136" /></g>
+            <g class="ch-new__edges"><path class="ch-new__edge" d="M438 56 C340 56 290 46 194 46" /><path class="ch-new__edge" d="M438 56 C370 56 350 114 284 114" /><path class="ch-new__edge" d="M482 56 C580 56 630 46 726 46" /><path class="ch-new__edge" d="M482 56 C550 56 570 114 636 114" /></g>
+            <g class="ch-new__flows"><path class="ch-new__flow" d="M438 56 C340 56 290 46 194 46" /><path class="ch-new__flow" d="M438 56 C370 56 350 114 284 114" /><path class="ch-new__flow" d="M482 56 C580 56 630 46 726 46" /><path class="ch-new__flow" d="M482 56 C550 56 570 114 636 114" /></g>
+            <g class="ch-new__ports"><circle cx="194" cy="46" r="2.5" /><circle cx="284" cy="114" r="2.5" /><circle cx="726" cy="46" r="2.5" /><circle cx="636" cy="114" r="2.5" /><circle cx="438" cy="56" r="2.5" /><circle cx="482" cy="56" r="2.5" /></g>
+          </svg>
+          <span class="ch-new__node ch-new__node--l" style="left:160px;top:46px"><svg class="i"><use href="#i-cvm-text" /></svg>剧本</span>
+          <span class="ch-new__node ch-new__node--l" style="left:250px;top:114px"><svg class="i"><use href="#i-cvm-image" /></svg>图片</span>
+          <span class="ch-new__node ch-new__node--r" style="left:760px;top:46px"><svg class="i"><use href="#i-cvm-video" /></svg>视频</span>
+          <span class="ch-new__node ch-new__node--r" style="left:670px;top:114px"><svg class="i"><use href="#i-cvm-audio" /></svg>音频</span>
+        </span>
+        <span class="ch-new__btn"><svg class="i"><use href="#i-plus" /></svg></span>
+        <span class="ch-new__label">新建画布</span>
+      </a>
+      <div class="ch-recent" data-canvas-recent aria-label="近期项目"></div>
+      </div>
+      </div>
+
+      <!-- 对话：默认一行（头像 + 占位 + 发送），点开换成画布助手的输入框（<ty-agent-chat compose-only>，内容与画布里完全一致），发送后进新画布由画布助手接着做 -->
+      <div class="ch-cp" data-cp>
+        <button type="button" class="ch-cp__line" aria-label="描述你想做的内容" data-cp-open>
+          <img class="ch-cp__avatar" src="../首页/assets/vimo/robot-head.webp" alt="" draggable="false" />
+          <span class="ch-cp__ph">描述你想做的内容，@ 引用节点，/ 使用技能</span>
+          <span class="ch-cp__quick" aria-hidden="true"><svg class="i"><use href="#i-arrow-up" /></svg></span>
+        </button>
+        <ty-agent-chat class="ch-cp__chat" variant="canvas" compose-only aria-label="画布助手输入" data-cp-chat></ty-agent-chat>
+      </div>
+
+
+      <section class="ch-hot banners" aria-labelledby="ch-hot-title" data-ch-hot>
+        <div class="block__head act-head">
+          <div class="seg seg--pill seg--elastic seg--contrast" role="tablist" id="ch-hot-title" aria-label="热门功能、我的项目与团队项目" data-ch-tabs>
+            <button type="button" role="tab" class="seg__item" aria-selected="true" data-ch-tab="hot">热门功能</button>
+            <button type="button" role="tab" class="seg__item" aria-selected="false" data-ch-tab="mine">我的项目</button>
+            <button type="button" role="tab" class="seg__item" aria-selected="false" data-ch-tab="team">团队项目</button>
+          </div>
+          <span class="section__nav" data-ch-nav>
+            <button type="button" class="section__nav-btn" aria-label="上一组" data-banners-prev><svg class="i"><use href="#i-chevron-l" /></svg></button>
+            <button type="button" class="section__nav-btn" aria-label="下一组" data-banners-next><svg class="i"><use href="#i-chevron-r" /></svg></button>
+          </span>
+          <span data-ch-all hidden><a class="section__more" href="./画布-我的项目.html">全部</a></span>
+        </div>
+        <div class="banners__viewport" data-news>
+          <div class="banners__track" data-banners-track>
+            <a class="banner act act--news ch-feat" href="./画布.html?new"><span class="act__media ch-feat__media"><img class="banner__img" src="../基座/assets/director-compositions/thirds.webp" alt="" /></span><span class="act__head ch-feat__txt"><b class="act__title"><i class="act__mark" aria-hidden="true"></i><span>调度台</span></b></span></a>
+            <a class="banner act act--news ch-feat" href="./画布.html?new"><span class="act__media ch-feat__media"><img class="banner__img" src="./assets/cam/cam-orbit.jpg" alt="" /></span><span class="act__head ch-feat__txt"><b class="act__title"><i class="act__mark" aria-hidden="true"></i><span>运镜控制</span></b></span></a>
+            <a class="banner act act--news ch-feat" href="./画布.html?new"><span class="act__media ch-feat__media ch-feat__media--pair"><img class="banner__img" src="./assets/lineart-pose.png" alt="" /><img class="banner__img" src="./assets/looks/林渊-便装.jpg" alt="" /></span><span class="act__head ch-feat__txt"><b class="act__title"><i class="act__mark" aria-hidden="true"></i><span>姿态控制</span></b></span></a>
+            <a class="banner act act--news ch-feat" href="./画布.html?new"><span class="act__media ch-feat__media"><img class="banner__img" src="./assets/home-cover.jpg" alt="" /></span><span class="act__head ch-feat__txt"><b class="act__title"><i class="act__mark" aria-hidden="true"></i><span>多轨剪辑</span></b></span></a>
+            <a class="banner act act--news ch-feat" href="./画布.html?new"><span class="act__media ch-feat__media"><img class="banner__img" src="../首页/assets/首页-开始创作-剧本.jpg" alt="" /></span><span class="act__head ch-feat__txt"><b class="act__title"><i class="act__mark" aria-hidden="true"></i><span>剧本生成</span></b></span></a>
+          </div>
+        </div>
+        <ty-projects class="home-projects" actions="delete" cover-fallback empty-text="暂无项目" all-href="./画布-我的项目.html" hidden inert></ty-projects>
+      </section>
+    </section>
+
+    <ty-home-tabs profile="canvas" tabs="work" soon="" work-href="./视频详情.html"></ty-home-tabs>
+  </main>
+
+  <script>
+    const projects = window.CANVAS_PROJECTS;
+
+    const list = document.querySelector("ty-projects");
+    list.items = projects;
+    const hotBox = document.querySelector("[data-ch-hot]");
+    const viewport = hotBox.querySelector("[data-news]");
+    const track = hotBox.querySelector("[data-banners-track]");
+    const slides = [...track.querySelectorAll(".banner")];
+    const nav = hotBox.querySelector("[data-ch-nav]");
+    const prev = nav.querySelector("[data-banners-prev]");
+    const next = nav.querySelector("[data-banners-next]");
+    const allLink = hotBox.querySelector("[data-ch-all]");
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let page = 0;
+    let timer;
+    const per = () => Number(getComputedStyle(hotBox).getPropertyValue("--per")) || 1;
+    const steps = () => Math.max(1, slides.length - per() + 1);
+    const render = () => {
+      page = Math.min(page, steps() - 1);
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      track.style.transform = `translateX(${-page * (slides[0].getBoundingClientRect().width + gap)}px)`;
+      prev.disabled = page === 0;
+      next.disabled = page >= steps() - 1;
+      nav.hidden = viewport.hidden || steps() < 2;
+    };
+    const restart = () => {
+      clearTimeout(timer);
+      if (reduceMotion.matches || document.hidden || viewport.hidden || hotBox.matches(":hover") || steps() < 2) return;
+      timer = setTimeout(() => go(page + 1), 4500);
+    };
+    const go = (to) => {
+      const count = steps();
+      page = (to + count) % count;
+      render();
+      restart();
+    };
+    prev.addEventListener("click", () => go(page - 1));
+    next.addEventListener("click", () => go(page + 1));
+    hotBox.addEventListener("mouseenter", () => clearTimeout(timer));
+    hotBox.addEventListener("mouseleave", restart);
+    document.addEventListener("visibilitychange", restart);
+    reduceMotion.addEventListener("change", restart);
+    new ResizeObserver(render).observe(hotBox);
+    let drag = 0;
+    let settle = null;
+    const stepWidth = () => slides[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);
+    viewport.addEventListener("wheel", (event) => {
+      if (viewport.hidden || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      clearTimeout(timer);
+      clearTimeout(settle);
+      const step = stepWidth();
+      const max = (steps() - 1) * step;
+      drag += event.deltaX;
+      const raw = page * step + drag;
+      const rubber = (over) => Math.min(60, over / 3);
+      const pos = raw < 0 ? -rubber(-raw) : raw > max ? max + rubber(raw - max) : raw;
+      track.style.transition = "none";
+      track.style.transform = `translateX(${-pos}px)`;
+      settle = setTimeout(() => {
+        const moved = drag / step;
+        const shift = Math.abs(moved) < 0.2 ? 0 : moved > 0 ? Math.max(1, Math.round(moved)) : Math.min(-1, Math.round(moved));
+        drag = 0;
+        track.style.transition = "";
+        page = Math.max(0, Math.min(steps() - 1, page + shift));
+        render();
+        restart();
+      }, 140);
+    }, { passive: false });
+    render();
+    restart();
+    const tabs = [...hotBox.querySelectorAll("[data-ch-tab]")];
+    const showTab = (tab) => {
+      tabs.forEach((item) => item.setAttribute("aria-selected", String(item === tab)));
+      const kind = tab.dataset.chTab;
+      const projectsOn = kind !== "hot";
+      viewport.hidden = projectsOn;
+      list.hidden = !projectsOn;
+      list.inert = !projectsOn;
+      allLink.hidden = !projectsOn;
+      if (projectsOn) {
+        const team = kind === "team";
+        list.items = team ? window.CANVAS_TEAM_PROJECTS : window.CANVAS_PROJECTS;
+        list.setAttribute("empty-text", team ? "暂无团队项目" : "暂无项目");
+        list.setAttribute("all-href", team ? "./画布-我的项目.html?scope=team" : "./画布-我的项目.html");
+        allLink.querySelector("a").href = team ? "./画布-我的项目.html?scope=team" : "./画布-我的项目.html";
+        list.renderCards?.();
+        clearTimeout(timer);
+      } else {
+        page = 0;
+        track.style.transition = "none";
+        render();
+        track.offsetWidth;
+        track.style.transition = "";
+      }
+      render();
+      restart();
+    };
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      if (tab.getAttribute("aria-selected") === "true") return;
+      showTab(tab);
+    }));
+    let emptyCover = "";
+    window.renderCanvasRecent = () => {
+      const box = document.querySelector("[data-canvas-recent]");
+      if (!box || !emptyCover) return;
+      const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      /* 日期同之前首页：今天「20:02 编辑」、昨天「昨天 20:02」、更早「12-11 20:02」 */
+      const when = (text) => {
+        const m = /(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(text || "");
+        if (!m) return "";
+        const day = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diff = Math.round((today - day) / 86400000);
+        return diff === 0 ? `${m[4]} 编辑` : diff === 1 ? `昨天 ${m[4]}` : `${m[2]}-${m[3]} ${m[4]}`;
+      };
+      box.innerHTML = (window.CANVAS_PROJECTS || []).slice(0, 3).map((p) => `<a class="ch-recent__card" href="${esc(p.href)}" title="${esc(p.title)}">${p.cover ? `<img class="ch-recent__cover" src="${esc(p.cover)}" alt="" draggable="false" />` : emptyCover}<span class="ch-recent__text"><span class="ch-recent__name">${esc(p.title)}</span><span class="ch-recent__time">${esc(when(p.date))}</span></span></a>`).join("");
+    };
+    import("../基座/组件/projects.js?v=20261214-wait-ty").then(({ EMPTY_COVER }) => {
+      emptyCover = EMPTY_COVER;
+      window.renderCanvasRecent();
+    });
+    document.querySelector("[data-canvas-recent]").addEventListener("error", ({ target }) => {
+      if (!target.matches?.("img.ch-recent__cover") || !emptyCover) return;
+      target.insertAdjacentHTML("afterend", emptyCover);
+      target.remove();
+    }, true);
+    list.addEventListener("project-create", () => { location.href = "./画布.html?new"; });
+    window.bindCanvasDelete(list);
+
+    // 基座.js 是 defer，<ty-home-tabs> 已按旧条目渲染过，首页-作品数据.js 换完条目后再出一次
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabs = document.querySelector("ty-home-tabs");
+      tabs.show(tabs.dataset.active, false);
+    });
+  </script>
+  <script type="module" src="./画布首页-对话.js?v=20261218-gap2"></script>
+</body>
+</html>

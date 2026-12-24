@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html data-style-folder="短剧-Agent模式" data-style-img="../影视/assets/style-lib/" lang="zh-CN" data-theme="dark" data-page-level="primary">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+window.addEventListener('error', event => {
+  const node = event.target
+  if (!node || !['IMG','VIDEO','SOURCE'].includes(node.tagName)) return
+  const url = node.currentSrc || node.src
+  const prefix = location.origin + '/tiaoyue-preview/glass/'
+  if (!url || !url.startsWith(prefix)) return
+  const key = url.slice(prefix.length)
+  if (!/\/assets\/.*\.(jpg|jpeg|webp|png|svg|mp4|webm|mov)(?:\?|$)/i.test(key)) return
+  node.src = 'https://tiaoyue-guonei.vercel.app/' + key
+}, true)
+</script>
+  <meta charset="UTF-8" />
+  <script data-ty-theme-init>// 在样式表之前同步执行；正式构建直接内联，首帧不依赖基座.js 的下载。
+(() => {
+  const root = document.documentElement;
+  let theme, brand;
+  try {
+    theme = localStorage.getItem("ty-theme");
+    brand = localStorage.getItem("ty-brand-v2");
+  } catch {}
+  if (theme === "system") {
+    theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  if (theme !== "light" && theme !== "dark") theme = root.dataset.theme || "dark";
+  const requested = new URLSearchParams(location.search).get("brand");
+  if (requested === "blue" || requested === "purple") brand = requested;
+  root.dataset.theme = theme;
+  if (brand !== "purple") root.dataset.brand = "blue";
+
+  // 样式表加载前，浏览器画布和原生控件也使用相同的配色。
+  const scheme = document.createElement("meta");
+  scheme.name = "color-scheme";
+  scheme.content = theme;
+  document.head.append(scheme);
+})();
+</script>
+  <style>/* Shared by the home opening, workbench components and their shadow trees. */
+:root {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-dark.webp?v=b7-2");
+}
+:root[data-theme=light] {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-light.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-light.webp?v=b7-2");
+}
+@media (prefers-reduced-motion:reduce) {
+  :root,:root[data-theme=light] {--ty-busy:var(--ty-poster)}
+}
+/* Compact, alpha-only B7. Keep the existing button, content and a11y state. */
+@keyframes ty-busy-in { from{opacity:0} to{opacity:1} }
+.popt__ico[aria-busy=true], [data-send][aria-busy=true], :is(.news-tool,.ty-release):disabled .news-tool__media,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon {position:relative}
+.popt__ico[aria-busy=true] svg, [data-send][aria-busy=true] svg,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon svg.i {
+  visibility:hidden;animation:none!important;
+}
+.popt__ico[aria-busy=true]::after,[data-send][aria-busy=true]::after,
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon::after,
+.project-guide[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ty-busy) center / 24px 24px no-repeat;
+}
+[data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
+.project-guide[aria-busy=true]::after {
+  position:relative;grid-area:2/1;z-index:2;background-size:56px 56px;background-color:var(--surface-background)
+}
+.project-guide[aria-busy=true] iframe {grid-area:2/1}
+[data-ty-wait]::before {
+  content:"";display:inline-block;flex:none;vertical-align:-.3em;width:1.5em;height:1.5em;
+  margin-inline-end:4px;background:var(--ty-busy) center / contain no-repeat
+}
+@media(prefers-reduced-motion:reduce){
+  .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
+}
+
+:root {
+  --ty-night:#03051b;
+  --ty-depth:rgba(21,28,155,.70);
+  --ty-fill:rgba(24,35,164,.60);
+  --ty-beam:rgba(55,110,255,.46);
+  --ty-ice:rgba(114,203,255,.54);
+  --ty-object:clamp(134px,21vmin,210px);
+}
+:root[data-theme=light] {
+  --ty-night:#fbfcff;
+  --ty-depth:rgba(154,178,255,.38);
+  --ty-fill:var(--ty-depth);
+  --ty-beam:rgba(96,194,255,.52);
+  --ty-ice:rgba(240,253,255,.9);
+}
+:root[data-ty-boot]::before,#ty-opening {
+  position:fixed;inset:0;z-index:2147483646;
+  display:grid;place-items:center;
+  overflow:hidden;isolation:isolate;contain:strict;
+  pointer-events:auto;touch-action:none;
+  animation:ty-escape .1s 5.6s forwards;
+}
+:root[data-ty-boot]::before,#ty-opening:not([data-sky]) {
+  content:"";
+  background:
+    radial-gradient(ellipse 29% 133% at 50% 32%,var(--ty-beam),35%,transparent),
+    radial-gradient(ellipse 55% 108% at 50% 46%,var(--ty-fill),35%,transparent),
+    radial-gradient(ellipse 94% 116% at 50% 52%,var(--ty-depth),35%,transparent),
+    var(--ty-night);
+}
+:root[data-ty-boot]::after {
+  content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:none;
+  background:var(--ty-poster) center/var(--ty-object) var(--ty-object) no-repeat;
+  animation:ty-escape .1s 5.6s forwards;
+}
+#ty-opening canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ty-opening .ty-mark {
+  position:relative;overflow:hidden;width:var(--ty-object);height:var(--ty-object);
+  contain:strict;isolation:isolate;pointer-events:none;
+  background:var(--ty-poster) center / contain no-repeat;
+  animation:ty-arrive .8s cubic-bezier(.2,.6,.25,1);
+}
+#ty-opening[data-playing] .ty-mark {background:none}
+#ty-opening .ty-mark img {
+  position:absolute;top:0;left:0;display:block;
+  width:1200%;height:1100%;max-width:none;max-height:none;
+  will-change:transform;pointer-events:none;user-select:none;
+}
+#ty-opening::after {
+  content:"";position:absolute;width:min(64vmin,620px);aspect-ratio:1;
+  pointer-events:none;background:radial-gradient(closest-side,var(--ty-ice),32%,transparent);
+  opacity:0;animation:ty-illuminate 1.5s ease-in-out both;
+}
+#ty-opening[data-fallback] {animation:ty-fade .48s ease-out forwards}
+@keyframes ty-illuminate {from{opacity:.035;transform:scale(.7)}42%{opacity:.24}to{opacity:0;transform:scale(1.12)}}
+@keyframes ty-arrive {from{opacity:.72;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ty-fade {to{opacity:0;pointer-events:none}}
+@keyframes ty-escape {to{visibility:hidden;opacity:0;pointer-events:none}}
+@media(prefers-reduced-motion:reduce) {
+  #ty-opening,:root[data-ty-boot]::before,:root[data-ty-boot]::after {display:none}
+}
+</style><script>// Run just after the site's theme bootstrap, before its blocking stylesheets.
+;(() => {
+  const root=document.documentElement
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const navigation=performance.getEntriesByType('navigation')[0]
+  if(reduced.matches || window!==window.top || navigation?.type==='back_forward')return
+
+  const light=root.dataset.theme==='light'
+  const theme=light?'light':'dark'
+  const cols=12,rows=11,count=128,msPerFrame=1000/60,revealPose=109
+  const revealAt=revealPose*msPerFrame,spreadDuration=660
+  root.setAttribute('data-ty-boot','')
+  const sheet=new Image()
+  sheet.alt=''
+  sheet.fetchPriority='high'
+  sheet.src='/tiaoyue-preview/loading/home/atlas-'+theme+'.webp?v=b7-5'
+  const ready=sheet.decode().then(()=>true,()=>false)
+  const layer=document.createElement('div')
+  layer.id='ty-opening'
+  layer.setAttribute('role','status')
+  layer.setAttribute('aria-label','正在加载跳跃视界')
+  const mark=document.createElement('div')
+  mark.className='ty-mark'
+  mark.setAttribute('aria-hidden','true')
+  const surface=document.createElement('canvas')
+  surface.setAttribute('aria-hidden','true')
+  const ctx=surface.getContext('2d')
+  let spin,dissolve,delay,frame,prepared,done=false
+  const parsed=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+  const events=new AbortController()
+  const opts={signal:events.signal}
+  // Use navigation time, independent of how long a particular browser
+  // spends parsing the homepage. Never jump ahead if the atlas arrives late.
+  const launchAt=1040
+  const safety=setTimeout(finish,5500)
+  function finish(){
+    if(done)return
+    done=true
+    clearTimeout(safety)
+    clearTimeout(delay)
+    cancelAnimationFrame(frame)
+    spin?.cancel()
+    dissolve?.cancel()
+    events.abort()
+    observer.disconnect()
+    layer.remove()
+    root.removeAttribute('data-ty-boot')
+    sheet.removeAttribute('src')
+    prepared=null
+  }
+
+  // This loop runs unchanged in a dedicated worker or on the main thread.
+  // Each draw replaces exactly one full tile, including its alpha. Never
+  // clear the visible surface between frames or slide a crop across the atlas.
+  function paintTiles({target,source,start,count,cols,step}){
+    const g=target.getContext('2d')
+    const size=target.width
+    let last=-1,handle
+    const raf=typeof requestAnimationFrame==='function'
+    g.globalCompositeOperation='copy'
+    function paint(){
+      const t=performance.timeOrigin+performance.now()-start
+      const n=Math.max(0,Math.min(count-1,Math.floor(t/step)))
+      if(n>last){
+        g.drawImage(source,(n%cols)*size,Math.floor(n/cols)*size,size,size,0,0,size,size)
+        last=n
+      }
+      if(n<count-1)handle=raf?requestAnimationFrame(paint):setTimeout(paint,Math.max(1,(n+1)*step-t))
+    }
+    paint()
+    return ()=>raf?cancelAnimationFrame(handle):clearTimeout(handle)
+  }
+
+  function tileWorker(){
+    self.onmessage=({data})=>{
+      paintTiles(data)
+      self.postMessage('painted')
+    }
+  }
+
+  function fixedMark(start){
+    const clock={start:performance.timeOrigin+start,count,cols,step:msPerFrame}
+    const createSurface=()=>{
+      const target=document.createElement('canvas')
+      target.width=target.height=sheet.naturalWidth/cols
+      return target
+    }
+    const target=createSurface()
+    let worker,watchdog,stop,closed=false
+    function local(){
+      if(closed||stop)return
+      clearTimeout(watchdog)
+      worker?.terminate()
+      worker=null
+      const canvas=createSurface()
+      stop=paintTiles({...clock,target:canvas,source:sheet})
+      mark.replaceChildren(canvas)
+      layer.setAttribute('data-playing','')
+    }
+    function cancel(){
+      closed=true
+      clearTimeout(watchdog)
+      worker?.terminate()
+      stop?.()
+    }
+    if(!target.transferControlToOffscreen||!window.createImageBitmap||!window.Worker){
+      local()
+      return {cancel}
+    }
+    // Keep the poster visible until a complete tile is ready to present.
+    // If a particular WebKit build cannot transfer the bitmap, switch to
+    // the same single-tile painter without restarting the animation clock.
+    const script=new Blob([paintTiles.toString(),'\n(',tileWorker.toString(),')()'],{type:'text/javascript'})
+    const url=URL.createObjectURL(script)
+    try{
+      worker=new Worker(url)
+      worker.onerror=local
+      worker.onmessage=()=>{
+        if(closed||stop)return
+        clearTimeout(watchdog)
+        mark.replaceChildren(target)
+        layer.setAttribute('data-playing','')
+      }
+      watchdog=setTimeout(local,Math.max(550,start-performance.now()+100))
+      createImageBitmap(sheet).then(source=>{
+        if(closed||stop){source.close();return}
+        const canvas=target.transferControlToOffscreen()
+        worker.postMessage({...clock,target:canvas,source},[canvas,source])
+      }).catch(local)
+    }catch{
+      local()
+    }finally{
+      URL.revokeObjectURL(url)
+    }
+    return {cancel}
+  }
+
+  function movingSheet(origin,start){
+    mark.append(sheet)
+    const lead=start-origin
+    const duration=lead+count*msPerFrame
+    const poses=[]
+    for(let n=0;n<count;n++){
+      const x=-100*(n%cols)/cols,y=-100*Math.floor(n/cols)/rows
+      const transform='translate3d('+x+'%,'+y+'%,0)'
+      poses.push({transform,offset:n===0?0:(lead+n*msPerFrame)/duration})
+      poses.push({transform,offset:(lead+(n+1)*msPerFrame)/duration})
+    }
+    const motion=sheet.animate(poses,{duration,fill:'both'})
+    motion.startTime=origin
+    layer.setAttribute('data-playing','')
+    return motion
+  }
+
+  function play(backdrop){
+    prepared={backdrop,levels:lightSource(),...waves()}
+    const origin=document.timeline.currentTime ?? performance.now()
+    const start=Math.max(launchAt,performance.now()+msPerFrame)
+    // WebKit can flash adjacent tiles when compositing abrupt changes of
+    // transform. Keep the glass stationary in its own surface on that engine.
+    const webkit=navigator.vendor==='Apple Computer, Inc.'||CSS.supports('-webkit-touch-callout','none')
+    spin=webkit?fixedMark(start):movingSheet(origin,start)
+    dissolve=mark.animate([
+      {opacity:1,transform:'scale(1)'},
+      {offset:.38,opacity:.93,transform:'scale(1.24)'},
+      {opacity:0,transform:'scale(2.25)'}
+    ],{delay:revealAt,duration:320,easing:'cubic-bezier(.32,0,.38,1)',fill:'forwards'})
+    dissolve.startTime=start
+    function align(now){
+      if(done)return
+      if(now<start+revealAt-msPerFrame/2){
+        frame=requestAnimationFrame(align)
+        return
+      }
+      // If a blocking resource took longer than the entire spin,
+      // give the page its full reveal instead of skipping to the end.
+      const target=start+revealAt
+      reveal(now-target>100?now:target,now)
+    }
+    parsed.then(()=>{
+      if(done)return
+      delay=setTimeout(()=>{frame=requestAnimationFrame(align)},Math.max(0,start+revealAt-performance.now()-70))
+    })
+  }
+
+  function buffer(w,h=w){
+    const c=document.createElement('canvas')
+    c.width=w
+    c.height=h
+    return c.getContext('2d')
+  }
+  // Reuse the same backlight for the stationary sky and the moving veil.
+  // A soft field only needs a small texture, independent of display density.
+  function sky(){
+    const w=innerWidth,h=innerHeight
+    const scale=Math.min(1,960/Math.max(w,h))
+    const W=surface.width=Math.max(1,Math.round(w*scale))
+    const H=surface.height=Math.max(1,Math.round(h*scale))
+    const bg=buffer(W,H)
+    bg.fillStyle=light?'#fbfcff':'#03051b'
+    bg.fillRect(0,0,W,H)
+    // Smooth tails fade out long before the edge of each light. Avoid
+    // reading computed styles while the homepage is still being parsed.
+    function spot(y,rx,ry,rgb,alpha){
+      bg.save()
+      bg.translate(W*.5,H*y)
+      bg.scale(W*rx,H*ry)
+      const g=bg.createRadialGradient(0,0,0,0,0,1)
+      for(let i=0;i<=32;i++){
+        const r=i/32
+        const opacity=alpha*Math.exp(-5.6*r*r)*(1-r**6)
+        g.addColorStop(r,'rgba('+rgb+','+opacity+')')
+      }
+      bg.fillStyle=g
+      bg.fillRect(-1,-1,2,2)
+      bg.restore()
+    }
+    if(light){
+      spot(.51,.92,1.12,'154,178,255',.38)
+      spot(.48,.54,1.1,'154,178,255',.38)
+      spot(.28,.27,1.2,'96,194,255',.52)
+    }else{
+      spot(.52,.94,1.16,'21,28,155',.70)
+      spot(.46,.55,1.08,'24,35,164',.60)
+      spot(.32,.29,1.33,'55,110,255',.46)
+    }
+    bg.fillStyle=light?'rgba(240,253,255,.9)':'rgba(114,203,255,.54)'
+    for(let i=0;i<36;i++){
+      bg.globalAlpha=.22+i%5*.12
+      const d=i%4===0?1.6:1
+      bg.fillRect(((i*61.8+11)%100)*W/100,((i*i*1.47+6)%100)*H/100,d,d)
+    }
+    ctx.drawImage(bg.canvas,0,0)
+    layer.setAttribute('data-sky','')
+    return bg.canvas
+  }
+
+  // The final four tiles contain bloom rendered directly from pose 109.
+  function lightSource(){
+    const tile=sheet.naturalWidth/cols
+    return Array.from({length:4},(_,i)=>{
+      const lens=buffer(tile)
+      lens.drawImage(sheet,(count+i)%cols*tile,(rows-1)*tile,tile,tile,0,0,tile,tile)
+      return lens.canvas
+    })
+  }
+
+  // The two lobes flow in opposite directions out of the curved glass.
+  // Rasterize these soft shapes once. The reveal only scales cached textures.
+  function waves(){
+    const cut=buffer(384),glow=buffer(384)
+    const lobe=(g,x,y,rx,ry,angle,stops)=>{
+      g.save()
+      g.translate(192+x,192+y)
+      g.rotate(angle)
+      g.scale(rx,ry)
+      const grad=g.createRadialGradient(0,0,0,0,0,1)
+      for(const [at,tint] of stops)grad.addColorStop(at,tint)
+      g.fillStyle=grad
+      g.fillRect(-1,-1,2,2)
+      g.restore()
+    }
+    // Keep the brightest part on the glass. Broad, low-contrast
+    // shoulders overlap without drawing a circular rim on the night sky.
+    const hole=[],upper=[],lower=[]
+    for(let i=0;i<=36;i++){
+      const r=i/36
+      const soft=r*r*(3-2*r)
+      const a=(1-soft)**1.25
+      const b=Math.exp(-((r-.43)**2)/.073)*(1-r**3)
+      hole.push([r,'rgba(0,0,0,'+a+')'])
+      upper.push([r,'rgba(126,194,255,'+b*(light ? .43 : .34)+')'])
+      lower.push([r,'rgba(146,150,255,'+b*(light ? .44 : .32)+')'])
+    }
+    for(const sign of [-1,1]){
+      lobe(cut,sign*24,sign*17,161,136,-.32,hole)
+      lobe(glow,sign*24,sign*17,161,136,-.32,sign<0?upper:lower)
+    }
+    return {hole:cut.canvas,light:glow.canvas}
+  }
+
+  function reveal(start,now){
+    layer.setAttribute('data-reveal','')
+    const {backdrop,levels,hole,light:radiance}=prepared
+    const {width:w,height:h}=surface
+    const unit=Math.min(210,Math.max(134,.21*Math.min(innerWidth,innerHeight)))*w/innerWidth
+    const reach=Math.hypot(w,h)
+    ctx.translate(w/2,h/2)
+    const stamp=(texture,size,alpha,op='source-over')=>{
+      if(alpha<=0)return
+      ctx.globalCompositeOperation=op
+      ctx.globalAlpha=Math.max(0,Math.min(1,alpha))
+      ctx.drawImage(texture,-size/2,-size/2,size,size)
+    }
+    function spread(now){
+      if(done)return
+      const t=Math.max(0,(now-start)/spreadDuration)
+      if(t>=1)return finish()
+      const u=t*t*(3-2*t)
+      const rise=Math.min(1,t*5)
+      const power=rise*rise*(3-2*rise)*(1-t*t)
+      const extent=unit*1.16+reach*2.65*u
+      ctx.globalCompositeOperation='copy'
+      ctx.globalAlpha=1-t**4
+      ctx.drawImage(backdrop,-w/2,-h/2)
+      const size=unit*(1.78+.95*t)+reach*1.8*u
+      // The first transparent pixels follow the actual glass silhouette.
+      // Its two highlights broaden and merge as the page comes into view.
+      stamp(levels[1],size,power*Math.max(0,1-1.85*t),'destination-out')
+      stamp(hole,extent,Math.min(1,t*t*10),'destination-out')
+      stamp(radiance,extent,power*.38)
+      const blend=light?'source-over':'lighter'
+      stamp(levels[3],size*1.68,power*.95,blend)
+      stamp(levels[2],size*1.27,power*.88,blend)
+      stamp(levels[1],size,power*(1-u)*.58,blend)
+      stamp(levels[0],unit*(1.78+2*u),power*Math.max(0,1-3*t),blend)
+      frame=requestAnimationFrame(spread)
+    }
+    spread(now)
+  }
+
+  const observer=new MutationObserver(()=>{
+    if(!document.body)return
+    observer.disconnect()
+    layer.append(surface,mark)
+    document.body.prepend(layer)
+    root.removeAttribute('data-ty-boot')
+    // Paint the same soft field behind the poster and the moving mark.
+    const backdrop=ctx&&sky()
+    let pending=true
+    const fallback=()=>{
+      if(done||!pending)return
+      pending=false
+      layer.setAttribute('data-fallback','')
+      delay=setTimeout(finish,490)
+    }
+    delay=setTimeout(fallback,2400)
+    ready.then(ok=>{
+      if(done||!pending)return
+      clearTimeout(delay)
+      if(!ok||!ctx||!sheet.animate)return fallback()
+      pending=false
+      play(backdrop)
+    })
+  })
+  observer.observe(root,{childList:true})
+  layer.addEventListener('click',finish,opts)
+  window.addEventListener('pagehide',finish,opts)
+  window.addEventListener('keydown',finish,opts)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()},opts)
+  reduced.addEventListener('change',finish,opts)
+})()
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跳跃视界 · 首页</title>
+  <link rel="stylesheet" href="../基座/shared-5A5I6R3J.css" />
+  <link rel="stylesheet" href="shared-RLI3XH2N.css" />
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <script src="../基座/组件/model-icons.js?v=20261223-kimi" defer></script>
+  <script src="../基座/shared-JQBB76O5.js" defer></script>
+  <script src="./首页-活动弹窗-短片.js?v=17-sale-white" defer></script>
+  <script src="./首页-活动弹窗.js?v=20261214-nosale" defer></script>
+  <script type="module" src="../基座/组件/benefit-dialog.js?v=20261208-frost-nofocus"></script>
+  <script src="../资产/资产-公共.js?v=20261212-logo-white" defer></script>
+  <script src="../资产/资产-官方资产库-数据.js?v=5" defer></script>
+  <script src="./首页-免费资产.js?v=2" defer></script>
+  <script src="./首页-作品数据.js?v=2" defer></script>
+  
+  <script type="module" src="../基座/组件/like-button.js?v=6-plain"></script>
+  <script src="../短视频/短视频-公共-data.js?v=home-feed-1" defer></script>
+  <script src="../基座/组件/home-studio-contour.js?v=13-click-only" defer></script>
+  
+  <script src="../基座/组件/marketing-template.js?v=kb-chip-4"></script>
+  <script src="../基座/组件/skill-chips.js?v=20261211-restore" defer></script>
+  <script src="../影视/影视-风格库.js?v=20261218-drama-settings" defer></script>
+  <script src="../影视/影视首页.js?v=20261223-light-tiers" defer></script>
+  <script src="../画布/画布-素材地址.js?v=20261211-home-recent" defer></script>
+  <script src="../画布/画布-项目数据.js?v=20261211-home-recent" defer></script>
+  <script src="../画布/画布-新建选项目.js?v=20261216-expand-row" defer></script>
+  <script src="../学院/学院-数据.js?v=16-thumbnails" defer></script>
+  <script src="../学院/学院-演示课程.js?v=11-course-feed" defer></script>
+  <script type="module" src="../基座/组件/projects.js?v=20261216-create-plus-cardmotion-noarrow"></script>
+  
+  <script src="../画布/画布-广场数据.js?v=20261212-alib-proto"></script>
+  <script src="../基座/组件/prompt-card.js?v=20261216-six-lines"></script>
+  <script src="../基座/组件/prompt-presets.js?v=20261216-direct-use"></script>
+  <script src="../短视频/短视频-上传限制.js?v=1"></script>
+  <script src="../基座/组件/ec-attach.js?v=20261221-grid-count"></script>
+  <script src="../短视频/短视频-营销-data.js?v=marketing-inline-1" defer></script>
+  
+  <script src="../基座/组件/performance-input.js?v=pose-12" defer></script>
+  <script src="../基座/组件/creation-input.js?v=shared-1" defer></script>
+  <script src="../短视频/短视频-输入栏.js?v=marketing-performance-1" defer></script>
+  
+  
+  <script src="../基座/组件/video-frames.js?v=20261221-label64" defer></script>
+  <script src="../基座/组件/replica-input.js?v=20261221-replica" defer></script>
+  <script src="../首页/首页-近期上新.js?v=20261217-new-tab" defer></script>
+  
+  <script type="module" src="./首页-上新工具.js?v=shared-upload-1"></script>
+  <link rel="stylesheet" href="/tiaoyue-preview/news/rail.css">
+  <script defer src="/tiaoyue-preview/news/gsap.js"></script>
+  <script defer src="/tiaoyue-preview/news/rail.js"></script>
+  <script defer src="/tiaoyue-preview/studio-motion.js"></script>
+  <script src="./首页-新版.js?v=home-panel-fade-4" defer></script>
+  
+  <script type="module" src="./首页-查看教程.js?v=20261217-workspace2"></script>
+  
+  <script src="../基座/组件/duration-picker.js?v=6-slider" defer></script>
+  <script src="../短视频/短视频-生成参数.js?v=visual-tools-1" defer></script>
+  <script src="./首页-创作偏好.js?v=20261221-deepseek-flash" defer></script>
+  <script src="./首页-提示词优化.js?v=opt-busy-1" defer></script>
+  <script src="../基座/组件/skill-picker.js?v=20261214-list-use" defer></script>
+  <script src="../影视/影视-技能上传.js?v=20261209-modal-persist" defer></script>
+  <script type="module" src="../画布/画布首页-对话.js?v=20261218-gap2"></script>
+  <script type="module" src="./首页-技能.js?v=shared-input-1"></script>
+  <script type="module" src="./首页-营销素材.js?v=20261211-skp"></script>
+  
+  
+  
+  <script src="../基座/组件/image-viewer.js" defer></script>
+  <script type="module" src="../基座/组件/generation-dots.js"></script>
+  <script type="module" src="../基座/组件/digital-human.js?v=roles-1"></script>
+  
+  <script src="../基座/组件/model-grade.js?v=3"></script>
+  
+  <script defer src="../基座/组件/studio-tool-icon.js?v=light-surface-1"></script>
+  
+  <script type="module" src="../基座/组件/effect-presets.js?v=visual-presets-2"></script>
+<link rel="modulepreload" href="../基座/组件/like-motion.js" />
+<link rel="modulepreload" href="首页-视频素材选择.js?v=video-pick-1" />
+<link rel="modulepreload" href="首页-上新上传区.js" />
+<link rel="modulepreload" href="../基座/组件/asset-library-dialog.js?v=video-pick-1" />
+<link rel="modulepreload" href="../短视频/短视频-香氛教程.js?v=20261217-workspace2" />
+<link rel="modulepreload" href="../短视频/短视频-创作项目.js" />
+<link rel="modulepreload" href="../基座/组件/agent-chat.js?v=20261218-gap2" />
+<link rel="modulepreload" href="../画布/画布-Agent-model.mjs?v=20261211-home-cp" />
+<link rel="modulepreload" href="首页-营销素材-数据.js?v=20261211-mk1" />
+<link rel="modulepreload" href="../基座/组件/shadow-styles.js?v=1" />
+<link rel="modulepreload" href="../基座/组件/script-breakdown-data.js?v=1" />
+<link rel="modulepreload" href="../基座/组件/projects.js?v=20261216-create-plus" />
+<link rel="modulepreload" href="../基座/组件/official-roles.js" />
+<link rel="modulepreload" href="../基座/组件/effect-preset-data.js" />
+<link rel="modulepreload" href="../基座/组件/effect-preset-media.js" />
+<link rel="modulepreload" href="../基座/组件/chat-feedback.js?v=gap2" />
+<link rel="modulepreload" href="../基座/组件/agent-recommendations.js?v=film-4" />
+<link rel="modulepreload" href="../基座/组件/chat-reply-actions.js?v=20261218-votes14" />
+<link rel="modulepreload" href="../基座/组件/skill-picker.js?v=20261214-list-use" />
+<link rel="modulepreload" href="../基座/组件/skill-gallery.js?v=20261209-skp-cover" />
+<link rel="modulepreload" href="../画布/画布-Agent-script.mjs" />
+<link rel="modulepreload" href="../画布/画布-Agent-brief.mjs?v=20261126-storyboard-sequence" />
+<link rel="modulepreload" href="../画布/画布-Agent-product.mjs?v=20261126-media-source" />
+<link rel="modulepreload" href="../基座/组件/chat-cost-detail.js" />
+<link rel="modulepreload" href="../基座/组件/chat-choice-card.js?v=20261130-compact-result" />
+<link rel="modulepreload" href="../基座/组件/like-motion.js?v=14" />
+<link rel="modulepreload" href="../基座/组件/like-button.js?v=20261126-skill-gallery-side" />
+<link rel="modulepreload" href="../画布/画布-Agent-storyboard-project.mjs" />
+
+  <link rel="stylesheet" href="/tiaoyue-preview/glass.css">
+  <link rel="stylesheet" href="/tiaoyue-preview/campaigns/studio.css">
+  <script type="module" src="/tiaoyue-preview/campaigns/studio.js" data-preview-campaign="knit-2027"></script>
+  <script defer src="/tiaoyue-preview/glass-optics.js"></script>
+  <script defer src="/tiaoyue-preview/glass.js"></script>
+  <script>
+    // Start a fresh local demo in the visitor state. Respect an existing demo account.
+    try {
+      const preview = new URL(location.href)
+      const state = preview.searchParams.get('login')
+      if (state === '0' || state === '1') {
+        localStorage.setItem('ty-login', state)
+        preview.searchParams.delete('login')
+        history.replaceState(history.state, '', preview)
+      }
+      if (localStorage.getItem('ty-login') !== '1') {
+        sessionStorage.setItem('ty-login-session','1')
+        localStorage.setItem('ty-login','0')
+        sessionStorage.setItem('ty-popup-shown','1')
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/tiaoyue-preview/icons/home.css?v=566b65e93d39">
+  <link rel="modulepreload" href="/tiaoyue-preview/icons/openai.js?v=566b65e93d39">
+  <link rel="modulepreload" href="/tiaoyue-preview/icons/shortcut-motion.js?v=566b65e93d39">
+  <script type="module" src="/tiaoyue-preview/icons/home.js?v=566b65e93d39" data-local-workbenches></script>
+</head>
+<body>
+  <ty-announcement></ty-announcement>
+  <ty-header cli-href="https://tiaoyue-guonei.vercel.app/影视/影视-CLI.html"></ty-header>
+  <ty-sidebar active="创作"></ty-sidebar>
+
+  <main class="main main--spaced home-main home-v1">
+    
+    <section id="studio" class="hstudio home-desktop-only" aria-label="开始创作" data-studio data-tone="film">
+      <!-- 连体轮廓：选中页签 + 下面的框一条路径，底色、描边、流光同短视频自媒体（基座 home-studio-contour.js 画） -->
+      <svg class="studio__outline" aria-hidden="true" focusable="false">
+            <defs>
+          <path id="studio-contour" />
+          <mask id="studio-outline-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <use class="studio__outline-path" href="#studio-contour" />
+          </mask>
+            </defs>
+        <use class="studio__outline-base" href="#studio-contour" />
+        <g mask="url(#studio-outline-mask)">
+          <foreignObject width="100%" height="100%"><div class="studio__outline-light"></div></foreignObject>
+            </g>
+          </svg>
+      <div class="hstudio__headline">
+        <h1 class="ty-slogan" aria-label="化繁为简 全域闭环"><span>化繁为简</span> <span>全域闭环</span></h1>
+        <span class="hseg" role="tablist" aria-label="创作板块" data-seg>
+          <span class="hseg__thumb" aria-hidden="true" data-seg-thumb></span>
+          <button type="button" role="tab" class="hseg__tab" id="studio-tab-film" aria-controls="studio-film" aria-selected="true" tabindex="0" data-studio-tab="film" data-feed="drama"><svg class="i hseg__icon" aria-hidden="true"><use href="#i-nav-film" /></svg>创作</button>
+          <button type="button" role="tab" class="hseg__tab" id="studio-tab-script" aria-controls="studio-script" aria-selected="false" tabindex="-1" data-studio-tab="script" data-feed="drama"><svg class="i hseg__icon" aria-hidden="true"><use href="#i-nav-drama" /></svg>短剧</button>
+          <button type="button" role="tab" class="hseg__tab" id="studio-tab-canvas" aria-controls="studio-canvas" aria-selected="false" tabindex="-1" data-studio-tab="canvas" data-feed="work"><svg class="i hseg__icon" aria-hidden="true"><use href="#i-nav-canvas" /></svg>画布</button>
+          <button type="button" role="tab" class="hseg__tab" id="studio-tab-ec" aria-controls="studio-ec" aria-selected="false" tabindex="-1" data-studio-tab="ec" data-feed="video"><svg class="i hseg__icon" aria-hidden="true"><use href="#i-sv-goods" /></svg>营销</button>
+        </span>
+      </div>
+      <div class="hstudio__panel" role="tabpanel" id="studio-film" aria-labelledby="studio-tab-film">
+        <template data-creation-input></template>
+        <nav class="htools htools--silver" aria-label="创作能做什么">
+          <div class="htools__row">
+            <button type="button" class="htool" data-htool-mode="agent" data-htool-skill="创意助手" data-htool-prompt="根据我的创作偏好，给我推荐近期热门的创作选题"><span class="htool__ico"><ty-studio-icon kind="creative"></ty-studio-icon></span><span class="htool__label">创意大师</span></button>
+            <button type="button" class="htool" data-htool-mode="replica"><span class="htool__ico"><ty-studio-icon kind="replica"></ty-studio-icon></span><span class="htool__label">爆款复刻</span></button>
+            <button type="button" class="htool" data-htool-mode="image"><span class="htool__ico"><ty-studio-icon kind="image"></ty-studio-icon></span><span class="htool__label">图片生成</span></button>
+            <button type="button" class="htool" data-htool-mode="video"><span class="htool__ico"><ty-studio-icon kind="video"></ty-studio-icon></span><span class="htool__label">视频生成</span></button>
+            <button type="button" class="htool htool--model" data-htool-mode="video" data-htool-model="video:HappyWan"><span class="htool__ico"><ty-studio-icon kind="happywan"></ty-studio-icon><ty-tag variant="hot" class="htool__tag" tone="coral" size="compact" effect="shine" motion="jelly">HOT</ty-tag></span><span class="htool__label">HappyWan</span></button>
+            <button type="button" class="htool htool--model" data-htool-mode="video" data-htool-model="video:Seedance 2.5 Flash"><span class="htool__ico"><ty-studio-icon kind="seedance"></ty-studio-icon><ty-tag variant="new" class="htool__tag" tone="sky" size="compact" effect="shine" motion="jelly">NEW</ty-tag></span><span class="htool__label">Seedance 2.5 Flash</span></button>
+          </div>
+        </nav>
+      </div>
+      <div class="hstudio__panel" role="tabpanel" id="studio-script" aria-labelledby="studio-tab-script" hidden>
+        <!-- 上传剧本 Tab：整块复用影视首页「上传剧本」创作台（结构同 影视/影视首页.html，样式 影视首页.css，交互 影视首页.js），只留上传剧本这一种 -->
+        <div class="fl-board" data-board data-mode="agent" data-base="../影视/">
+          <nav class="fl-tabs" role="tablist" aria-label="创作方式" data-seg hidden>
+            <span class="fl-tabs__thumb" aria-hidden="true"></span>
+            <button type="button" class="fl-tab" role="tab" aria-selected="true" aria-controls="fl-create" data-mode="agent"><svg class="i" aria-hidden="true"><use href="#i-fl-upload-script" /></svg>上传剧本</button>
+            <button type="button" class="fl-tab" role="tab" aria-selected="false" aria-controls="fl-create" data-mode="oneclick"><svg class="i" aria-hidden="true"><use href="#i-fl-oneclick" /></svg>一键成片</button>
+            <button type="button" class="fl-tab" role="tab" aria-selected="false" aria-controls="fl-create" data-mode="redraw"><svg class="i" aria-hidden="true"><use href="#i-fl-overseas" /></svg>出海/复刻</button>
+            <button type="button" class="fl-tab" role="tab" aria-selected="false" aria-disabled="true" data-soon="剧本创作即将上线，敬请期待"><svg class="i" aria-hidden="true"><use href="#i-fl-script" /></svg>剧本创作<ty-tag class="fl-tab__soon" variant="neutral" size="small">敬请期待</ty-tag></button>
+          </nav>
+
+          <div class="fl-body" id="fl-create" role="tabpanel">
+            <div class="fl-main">
+              <div class="fl-drop" data-drop>
+                <div class="fl-drop__empty" data-empty>
+                  <span class="upload-folder" aria-hidden="true"><i class="upload-folder__sheet"></i><span class="upload-folder__front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></span></span>
+                  <span class="fl-drop__acts">
+                    <button type="button" class="fl-drop__act" data-upload><span data-upload-label>上传剧本</span></button>
+                    <i class="fl-drop__sep" aria-hidden="true" data-paste-sep></i>
+                    <button type="button" class="fl-drop__act" data-paste>粘贴文本</button>
+                    <i class="fl-drop__sep" aria-hidden="true" hidden data-folder-sep></i>
+                    <button type="button" class="fl-drop__act" hidden data-folder>上传文件夹</button>
+          </span>
+                  <p class="fl-drop__note" data-note-text>TXT · PDF · DOC · DOCX，30 万字以内，可直接拖入</p>
+                </div>
+                <div class="fl-drop__ready is-off" data-ready>
+                  <span class="fl-doc" aria-hidden="true"><i class="fl-doc__page"></i><i class="fl-doc__page"></i><b class="fl-doc__ext" data-ready-ext>PDF</b></span>
+                  <span class="fl-ready">
+                    <span class="fl-ready__title"><span class="fl-ready__name" data-ready-name></span><input class="fl-ready__input" type="text" maxlength="40" aria-label="剧本名称" hidden data-rename-input /><button type="button" class="fl-ready__icon" aria-label="重命名" title="重命名" data-rename><svg class="i"><use href="#i-cvs-edit" data-rename-icon /></svg></button></span>
+                    <span class="fl-ready__sub" data-ready-sub></span>
+      </span>
+                  <span class="fl-ready__acts"><button type="button" class="fl-ready__icon" aria-label="替换文件" title="替换文件" data-replace><svg class="i"><use href="#i-fl-replace" data-replace-icon /></svg></button><button type="button" class="fl-ready__icon" aria-label="移除" title="移除" data-clear><svg class="i"><use href="#i-cvs-delete" /></svg></button></span>
+                </div>
+                <input type="file" accept=".txt,.pdf,.doc,.docx" hidden data-file />
+                <input type="file" webkitdirectory multiple hidden data-folder-input />
+              </div>
+
+                          <aside class="fl-side" hidden data-side="oneclick">
+                <div class="fl-side__tabs" role="tablist" aria-label="成片配置">
+                  <button type="button" class="fl-side__tab" role="tab" aria-selected="true" data-side-tab="tier">推荐档位</button>
+                  <button type="button" class="fl-side__tab" role="tab" aria-selected="false" data-side-tab="custom">自定义模型</button>
+                </div>
+                <div class="fl-tiers" role="radiogroup" aria-label="成片档位" data-tiers>
+                  <button type="button" class="fl-tier" role="radio" aria-checked="true" data-tier="经济档" data-price="4.0"><span class="fl-badge">推荐</span><span class="fl-tier__name">经济档</span><span class="fl-tier__price">约 <b>4.0</b> 积分/秒</span></button>
+                  <button type="button" class="fl-tier" role="radio" aria-checked="false" data-tier="标准档" data-price="5.3"><span class="fl-tier__name">标准档</span><span class="fl-tier__price">约 <b>5.3</b> 积分/秒</span></button>
+                  <button type="button" class="fl-tier" role="radio" aria-checked="false" data-tier="精品档" data-price="9.3"><span class="fl-tier__name">精品档</span><span class="fl-tier__price">约 <b>9.3</b> 积分/秒</span></button>
+                  <button type="button" class="fl-tier" role="radio" aria-checked="false" data-tier="豪华档" data-price="13.3"><span class="fl-tier__name">豪华档</span><span class="fl-tier__price">约 <b>13.3</b> 积分/秒</span></button>
+                </div>
+                <div class="fl-models" hidden data-models>
+                  <div class="fl-models__row"><span class="fl-models__label">图片模型</span>
+                    <ty-model-select variant="field" drop="down"><select aria-label="图片模型" data-image-model>
+                      <option data-logo="../影视/assets/一键成片/model-gimage.png" data-meta="4K · 精修" data-desc="旗舰级画质，光影与文字表现更自然" selected>G Image 2.6 Pro</option>
+                      <option data-logo="../影视/assets/一键成片/model-bimage.png" data-meta="4K" data-desc="角色一致性升级，复杂提示词理解更准">Bimage 2.1</option>
+                      <option data-logo="../影视/assets/一键成片/model-seedream.png" data-meta="2K" data-desc="旗舰级生成与编辑，文字精准、角色一致">Seedream 5.0 Pro</option>
+                    </select></ty-model-select>
+                  </div>
+                  <div class="fl-models__row"><span class="fl-models__label">视频模型</span>
+                    <ty-model-select variant="field" drop="down"><select aria-label="视频模型" data-video-model>
+                      <option data-logo="../影视/assets/一键成片/model-seedream.png" data-meta="720P · 15s" data-desc="动作稳定，适合大多数剧情" selected>Seedance 2.0</option>
+                      <option data-logo="../影视/assets/一键成片/model-seedream.png" data-meta="1080P · 30s" data-desc="长镜头更连贯，画面细节更好" data-tag="New" data-tag-variant="new">Seedance 2.5</option>
+                      <option data-logo="../影视/assets/一键成片/model-magi.png" data-meta="1080P" data-desc="运镜丰富，适合高规格成片">Magi 1</option>
+                    </select></ty-model-select>
+                  </div>
+                </div>
+                <div class="fl-side__foot">
+                  <svg class="i" aria-hidden="true"><use href="#i-fl-eye" /></svg>
+                  <span class="fl-side__label" id="fl-assets-first">先确认资产，再生图</span>
+                  <span class="fl-info" tabindex="0" data-tip="解析完资产后停下，等你确认再出图" data-tip-placement="top" aria-label="先确认资产说明"><svg class="i" aria-hidden="true"><use href="#i-fl-info" /></svg></span>
+                  <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="fl-assets-first" data-assets-first><span class="switch__knob"></span></button>
+                </div>
+              </aside>
+
+                          <aside class="fl-side fl-side--redraw" hidden data-side="redraw">
+                <p class="fl-side__title">贴近原片</p>
+                <div class="fl-strength" role="radiogroup" aria-label="贴近原片程度" data-strength>
+                  <button type="button" class="fl-str" role="radio" aria-checked="false" data-v="弱" data-desc="画风变化更大，动作大致保留"><b>弱</b><small>画风优先</small></button>
+                  <button type="button" class="fl-str" role="radio" aria-checked="true" data-v="中" data-desc="保留主要动作，风格清晰"><span class="fl-badge">推荐</span><b>中</b><small>平衡</small></button>
+                  <button type="button" class="fl-str" role="radio" aria-checked="false" data-v="强" data-desc="构图、动作尽量贴近原片，画风变化较轻"><b>强</b><small>贴近原片</small></button>
+                </div>
+                <p class="fl-side__desc" data-strength-desc>保留主要动作，风格清晰</p>
+              </aside>
+            </div>
+
+            <div class="fl-bar">
+              <div class="fl-bar__opts">
+                <ty-dropdown appearance="toolbar" variant="toolbar-project" trigger-icon="fl-project" searchable="搜索项目" empty-text="暂无相关项目"><select aria-label="所属项目" data-project>
+                  <option selected>AI解说漫剧-测试组</option>
+                  <option>AI内部团队验证-重庆使用</option>
+                  <option>个人空间</option>
+                </select></ty-dropdown>
+                <i class="fl-bar__sep" aria-hidden="true"></i>
+                <ty-dropdown appearance="toolbar" variant="toolbar-short" trigger-icon="fl-global"><select aria-label="内容地区" data-region>
+                  <option selected>国内</option>
+                  <option>海外</option>
+                </select></ty-dropdown>
+                <ty-dropdown appearance="toolbar" variant="toolbar-short" trigger-icon="nav-drama" data-drama-kind><select aria-label="类型" data-drama-type>
+                  <option value="" disabled selected hidden>类型</option>
+                  <option>短剧</option>
+                  <option>解说剧</option>
+                </select></ty-dropdown>
+                <span data-hstyle-slot="dropdown__trigger dropdown__trigger--toolbar" data-opt="style"></span>
+                <div class="spec" data-spec data-opt="more">
+                  <button type="button" class="dropdown__trigger dropdown__trigger--toolbar" aria-haspopup="dialog" aria-expanded="false" aria-label="创作偏好" title="创作偏好" data-spec-toggle><svg class="i" aria-hidden="true"><use href="#i-fl-more" /></svg></button>
+                  <div class="spec__panel fl-spec fl-pref" role="dialog" aria-labelledby="fl-pref-title">
+                    <header class="fl-pref__head"><h2 class="fl-pref__title" id="fl-pref-title">创作偏好</h2><p class="fl-pref__sub">均已按剧本给出默认值，不改也能直接创作</p></header>
+                    <div class="fl-pref__grid">
+                      <div class="field fl-pref__field"><span class="field__label">视频比例</span><ty-select class="control control--select" aria-label="视频比例"><select class="control__input" data-pref="ratio">
+                        <option value="Auto" selected>Auto</option>
+                        <option value="9:16" data-icon="portrait">9:16</option>
+                        <option value="16:9" data-icon="landscape">16:9</option>
+                        <option value="1:1" data-icon="shape-square">1:1</option>
+                      </select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select></div>
+                      <div class="field fl-pref__field"><span class="field__label">场景比例</span><ty-select class="control control--select" aria-label="场景比例"><select class="control__input" data-pref="scene">
+                        <option value="16:9" data-icon="landscape" selected>16:9</option>
+                        <option value="9:16" data-icon="portrait">9:16</option>
+                        <option value="4:3" data-icon="landscape">4:3</option>
+                      </select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select></div>
+                      <div class="field fl-pref__field"><span class="field__label">生图分辨率</span><ty-select class="control control--select" aria-label="生图分辨率"><select class="control__input" data-pref="image-res">
+                        <option value="1K">1K</option>
+                        <option value="2K" selected>2K</option>
+                        <option value="4K">4K</option>
+                      </select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select></div>
+                      <div class="field fl-pref__field"><span class="field__label">视频分辨率</span><ty-select class="control control--select" aria-label="视频分辨率"><select class="control__input" data-pref="video-res">
+                        <option value="480P" selected>480P</option>
+                        <option value="720P">720P</option>
+                        <option value="1080P">1080P</option>
+                      </select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="fl-bar__end">
+                <button type="button" class="fl-optimize" role="checkbox" aria-checked="true" data-optimize><span class="check"><svg class="i"><use href="#i-check" /></svg></span>优化剧本格式</button>
+                <span class="fl-info" tabindex="0" data-tip="自动整理场次、对白与旁白格式，解析更准" data-tip-placement="top" aria-label="优化剧本格式说明" data-optimize-info><svg class="i" aria-hidden="true"><use href="#i-fl-info" /></svg></span>
+                <span class="fl-cost" hidden data-cost></span>
+                <button type="button" class="fl-start" disabled data-start><span data-start-label>立即创作</span><span class="fl-start__cost" data-start-cost><svg class="i" aria-hidden="true"><use href="#i-spark" /></svg>42</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hstudio__panel" role="tabpanel" id="studio-canvas" aria-labelledby="studio-tab-canvas" hidden>
+        <!-- 画布 Tab：输入框位置放新画布卡；右侧固定放两个模板位（视频创作 / 图像创作），不放项目；下面是对话 -->
+        <div class="ch-start">
+          <a class="ch-new" href="https://tiaoyue-guonei.vercel.app/画布/画布.html?new" aria-label="新建画布">
+            <span class="ch-new__btn"><svg class="i"><use href="#i-plus" /></svg></span>
+            <span class="ch-new__label">新建画布</span>
+          </a>
+          <a class="ch-tpl ch-tpl--video" href="https://tiaoyue-guonei.vercel.app/画布/画布.html?new">
+            <span class="ch-tpl__tag">模板</span>
+            <span class="ch-tpl__art" aria-hidden="true">
+              <svg class="ch-tpl__wire" viewBox="0 0 240 167"><path class="is-faint" d="M110 -12 C 140 22, 196 12, 252 30" /><path d="M66 54 C 84 54, 84 71, 100 71" /><path d="M76 95 C 90 95, 88 71, 100 71" /><path d="M224 71 C 240 71, 240 48, 252 40" /></svg>
+              <span class="ch-tpl__node ch-tpl__node--frame"><img src="./assets/首页-画布模板-首帧.jpg" alt="" draggable="false" /><i class="ch-tpl__port ch-tpl__port--r"></i></span>
+              <span class="ch-tpl__node ch-tpl__chip"><svg class="i"><use href="#i-cvm-video" /></svg>慢动作<i class="ch-tpl__port ch-tpl__port--r"></i></span>
+              <span class="ch-tpl__node ch-tpl__node--video"><img src="./assets/首页-画布模板-视频.jpg" alt="" draggable="false" /><i class="ch-tpl__play"><svg class="i"><use href="#i-play-fill" /></svg></i><i class="ch-tpl__bar"><i></i></i><i class="ch-tpl__time">00:05</i><i class="ch-tpl__port ch-tpl__port--l"></i><i class="ch-tpl__port ch-tpl__port--r"></i></span>
+              <svg class="i ch-tpl__spark"><use href="#i-cv-sparkle" /></svg>
+            </span>
+            <b class="ch-tpl__name">视频创作</b>
+          </a>
+          <a class="ch-tpl ch-tpl--image" href="https://tiaoyue-guonei.vercel.app/画布/画布.html?new">
+            <span class="ch-tpl__tag">模板</span>
+            <span class="ch-tpl__art" aria-hidden="true">
+              <svg class="ch-tpl__wire" viewBox="0 0 240 167"><path class="is-faint" d="M40 -13 C 70 23, 150 13, 248 47" /><path d="M-8 59 C 8 65, 4 85, 16 85" /><path d="M108 85 C 128 85, 130 79, 150 79" /><path d="M220 79 C 236 79, 238 113, 252 121" /></svg>
+              <span class="ch-tpl__node ch-tpl__node--prompt"><i class="ch-tpl__label"><svg class="i"><use href="#i-cvm-text" /></svg>提示词</i><span class="ch-tpl__prompt">Y2K 甜酷少女</span><i class="ch-tpl__port ch-tpl__port--l"></i><i class="ch-tpl__port ch-tpl__port--r"></i></span>
+              <span class="ch-tpl__node ch-tpl__node--image"><img src="./assets/首页-画布模板-图像.jpg" alt="" draggable="false" /><i class="ch-tpl__port ch-tpl__port--l"></i><i class="ch-tpl__port ch-tpl__port--r"></i></span>
+              <svg class="i ch-tpl__spark"><use href="#i-cv-sparkle" /></svg>
+            </span>
+            <b class="ch-tpl__name">图像创作</b>
+          </a>
+        </div>
+        <!-- 对话：同画布首页，默认一行，点开展开成画布助手输入框（样式 画布首页-入口.css、交互 画布首页-对话.js） -->
+        <div class="ch-cp" data-cp>
+          <button type="button" class="ch-cp__line" aria-label="描述你想做的内容" data-cp-open>
+            <img class="ch-cp__avatar" src="./assets/vimo/robot-head.webp" alt="" draggable="false" />
+            <span class="ch-cp__ph">描述你想做的内容，@ 引用节点，/ 使用技能</span>
+            <span class="ch-cp__quick" aria-hidden="true"><svg class="i"><use href="#i-arrow-up" /></svg></span>
+          </button>
+          <ty-agent-chat class="ch-cp__chat" variant="canvas" compose-only aria-label="画布助手输入" data-cp-chat></ty-agent-chat>
+        </div>
+      </div>
+      <div class="hstudio__panel" role="tabpanel" id="studio-ec" aria-labelledby="studio-tab-ec" hidden>
+        <form class="hcomposer hcomposer--ec" action="../短视频/短视频-电商详情.html" data-composer data-send-to="ec" data-creation-home>
+          <div class="hcomposer__top">
+            <div class="ec-slots" role="group" aria-label="添加素材"><div class="ec-slot" data-ec-slot="goods" data-label="商品"><button type="button" class="ec-slot__pick" aria-label="添加商品" data-ec-pick><span class="ec-slot__label">商品</span><span class="ec-slot__thumb" aria-hidden="true"><svg class="i"><use href="#i-image" /></svg></span><svg class="i ec-slot__icon" aria-hidden="true"><use href="#i-cube" /></svg></button><button type="button" class="ec-slot__clear" aria-label="移除全部商品" data-ec-clear><svg class="i" aria-hidden="true"><use href="#i-close" /></svg></button></div><div class="ec-slot" data-ec-slot="model" data-label="数字人">
+                <button type="button" class="ec-slot__pick" aria-label="添加数字人" data-ec-pick><span class="ec-slot__label">数字人</span><svg class="i ec-slot__icon" aria-hidden="true"><use href="#i-digital-human" /></svg></button>
+                <button type="button" class="ec-slot__clear" aria-label="移除数字人" data-ec-clear><svg class="i" aria-hidden="true"><use href="#i-close" /></svg></button>
+              </div></div>
+            <div class="hcomposer__field"><textarea class="hcomposer__input" rows="3" placeholder=" " aria-label="营销创作想法" data-prompt></textarea><span class="hcomposer__hint">告诉我你想做什么，我会帮你梳理思路，一步步完成创作。<a class="hcomposer__doc" href="../学院/学院-首页.html">产品手册<svg class="i" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></a></span></div>
+          </div>
+          <div class="hcomposer__bar ty-creation-bar">
+            <div class="hcomposer__left"><button type="button" class="hcomposer__icon" aria-label="上传参考" data-upload><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg></button><button type="button" class="hcomposer__icon" aria-label="引用素材" data-at><svg class="i" aria-hidden="true"><use href="#i-at" /></svg></button><span data-composer-mode-slot></span><input type="file" accept="image/*,video/*" multiple hidden data-file /></div>
+            <div class="hcomposer__mid"><button type="button" class="hcomposer__pill" aria-haspopup="dialog" aria-expanded="false" data-skill-trigger><svg class="i hcomposer__pill-ico" aria-hidden="true"><use href="#i-skill" /></svg><span data-menu-label>技能</span><svg class="i hcomposer__caret" aria-hidden="true"><use href="#i-chevron" /></svg></button><span class="hcomposer__group" role="group" aria-label="风格设置"><button type="button" class="hcomposer__pill" aria-haspopup="dialog" aria-expanded="false" data-mk-trigger="idea" hidden><span data-menu-label>创意</span><svg class="i hcomposer__caret" aria-hidden="true"><use href="#i-chevron" /></svg></button><button type="button" class="hcomposer__pill" aria-haspopup="dialog" aria-expanded="false" data-mk-trigger="hook" hidden><span data-menu-label>Hook</span><svg class="i hcomposer__caret" aria-hidden="true"><use href="#i-chevron" /></svg></button><button type="button" class="hcomposer__pill" aria-haspopup="dialog" aria-expanded="false" data-mk-trigger="style"><svg class="i hcomposer__pill-ico" aria-hidden="true"><use href="#i-palette" /></svg><span data-menu-label>风格</span><svg class="i hcomposer__caret" aria-hidden="true"><use href="#i-chevron" /></svg></button></span><button type="button" class="hcomposer__pill" aria-haspopup="dialog" aria-expanded="false" data-menu-trigger="model"><svg class="i hcomposer__pill-ico" aria-hidden="true"><use href="#i-layers" /></svg><span class="hcomposer__pill-pair"><span data-menu-label>智能匹配模型</span><span class="hcomposer__pill-sep" aria-hidden="true"></span><span>创作偏好</span></span><svg class="i hcomposer__caret" aria-hidden="true"><use href="#i-chevron" /></svg></button><div class="hpref" popover="auto" data-dropdown role="dialog" aria-label="创作偏好" data-menu="model" data-hpref></div>
+            <span class="composer__gen" data-gen data-effect-presets hidden>
+              <ty-model-select drop="up" data-gen-model="image" hidden><select aria-label="图片模型"></select></ty-model-select>
+              <ty-model-select drop="up" data-gen-model="video" hidden><select aria-label="视频模型"></select></ty-model-select>
+              <ty-model-select drop="up" data-gen-model="audio" hidden><select aria-label="音频模型"></select></ty-model-select>
+            </span>
+            </div>
+            <div class="hcomposer__right">
+              <label class="switch-label"><button type="button" class="switch" role="switch" aria-checked="false" data-canvas-switch><span class="switch__knob"></span></button>画布</label>
+              <span class="hcomposer__pill-sep" aria-hidden="true"></span>
+              <span data-composer-selectors data-default-project data-project-source="shop"></span><span class="hcomposer__cost" hidden aria-label="预计消耗 4 积分"><svg class="i" aria-hidden="true"><use href="#i-spark" /></svg><span>4</span></span><button type="submit" class="hcomposer__send" aria-label="开始创作" disabled data-send><svg class="i" aria-hidden="true"><use href="#i-arrow-up" /></svg></button></div>
+          </div>
+        </form>
+        <!-- 营销 Tab 下方：Skill 胶囊条，同短视频自媒体账号 Skill（基座 skill-chips.css / .js），不出「…」 -->
+        <div class="account-rail hstudio__chips"><div class="account-rail__track" role="group" aria-label="营销技能" data-mk-chips></div></div>
+      </div>
+    </section>
+
+    <section class="mobile-features home-mobile-only" aria-label="创作入口">
+      <div class="mobile-features__primary">
+        <ty-feature-card variant="primary" tone="blue" label="短剧一键流" description="全流程自动生成" href="../影视/影视首页.html"><svg slot="icon" class="i" hidden><use href="#i-drama-short" /></svg><ty-feature-card-art slot="illustration" kind="film"></ty-feature-card-art></ty-feature-card>
+        <ty-feature-card variant="primary" tone="slate" label="解说快制" description="解说剧快速制作" href="../影视/影视首页.html?kind=解说剧"><svg slot="icon" class="i" hidden><use href="#i-drama-explain" /></svg><ty-feature-card-art slot="illustration" kind="narration"></ty-feature-card-art></ty-feature-card>
+      </div>
+      <div class="mobile-features__grid">
+        <ty-feature-card label="无限画布" description="自由创作空间" href="?tab=work#discover" data-home-tab="work"><svg slot="icon" class="i"><use href="#i-canvas" /></svg></ty-feature-card>
+        <ty-feature-card label="剧本创作" description="AI 辅助写剧本" href="../剧本/剧本首页.html"><svg slot="icon" class="i"><use href="#i-book" /></svg></ty-feature-card>
+        <ty-feature-card label="短剧出海" description="一键跨境出海" href="?tab=drama#discover" data-home-tab="drama"><svg slot="icon" class="i"><use href="#i-globe" /></svg></ty-feature-card>
+        <ty-feature-card label="短视频制作" description="高效产出成片" href="?tab=video#discover" data-home-tab="video"><svg slot="icon" class="i"><use href="#i-short" /></svg></ty-feature-card>
+        <ty-feature-card label="免费资产" description="海量素材免费用" href="../资产/资产-官方资产库.html"><svg slot="icon" class="i"><use href="#i-cube" /></svg></ty-feature-card>
+        <ty-feature-card label="IP 授权" description="合规授权交易" href="?tab=ip#discover" data-home-tab="ip"><svg slot="icon" class="i"><use href="#i-shield-check" /></svg></ty-feature-card>
+      </div>
+    </section>
+
+    <section class="banners block" aria-labelledby="banners-title" data-banners>
+      <div class="block__head act-head">
+        <div class="seg seg--pill seg--elastic seg--contrast" role="tablist" id="banners-title" aria-label="近期上新与我的项目" data-act-tabs>
+          <button type="button" role="tab" class="seg__item" aria-selected="true" data-act-tab="hot">近期上新</button>
+          <button type="button" role="tab" class="seg__item" aria-selected="false" data-act-tab="project">我的项目</button>
+        </div>
+        <span data-home-all hidden><a class="section__more" href="https://tiaoyue-guonei.vercel.app/影视/影视-我的项目.html?from=home">全部</a></span>
+      </div>
+      <div class="news" data-news>
+        <div class="banners__viewport" role="group" aria-label="上新活动" aria-roledescription="轮播图">
+          <div class="banners__track" data-banners-track>
+            <template>
+              <a class="banner">
+                <img class="banner__img" alt="" />
+                <span class="act__title" hidden><span></span></span>
+              </a>
+            </template>
+          </div>
+          <span class="section__nav" data-theme="dark">
+            <button type="button" class="section__nav-btn" aria-label="上一张广告" data-banners-prev><svg class="i"><use href="#i-chevron-l" /></svg></button>
+            <button type="button" class="section__nav-btn" aria-label="下一张广告" data-banners-next><svg class="i"><use href="#i-chevron-r" /></svg></button>
+          </span>
+        </div>
+        <div class="news-tools" role="group" aria-label="创作工具">
+          <button type="button" class="news-tool" data-news-generate="video" aria-haspopup="dialog">
+            <span class="news-tool__media"><img src="./assets/近期上新/视频翻译-入口.webp" alt="" /></span>
+            <span>视频翻译<small>一条视频，多语触达</small></span>
+            <svg class="i card-hover-arrow" data-icon-motion="none" aria-hidden="true"><use href="#i-arrow-right-up" /></svg>
+          </button>
+          <button type="button" class="news-tool" data-news-generate="image" aria-haspopup="dialog">
+            <span class="news-tool__media"><img src="./assets/近期上新/图片多尺寸-入口.webp" alt="" /></span>
+            <span>图片多尺寸<small>一张好图，多处出彩</small></span>
+            <svg class="i card-hover-arrow" data-icon-motion="none" aria-hidden="true"><use href="#i-arrow-right-up" /></svg>
+          </button>
+          <button type="button" class="news-tool" data-smart-edit aria-haspopup="dialog">
+            <span class="news-tool__media"><img src="./assets/近期上新/智能编辑-入口.webp" alt="" /></span>
+            <span>智能编辑<small>标记位置，改图改视频</small></span>
+            <svg class="i card-hover-arrow" data-icon-motion="none" aria-hidden="true"><use href="#i-arrow-right-up" /></svg>
+          </button>
+          <button type="button" class="news-tool" data-reshoot aria-haspopup="dialog">
+            <span class="news-tool__media"><img src="./assets/近期上新/视频局部重拍-入口.webp" alt="" /></span>
+            <span>视频局部重拍<small>只重拍选中的片段</small></span>
+            <svg class="i card-hover-arrow" data-icon-motion="none" aria-hidden="true"><use href="#i-arrow-right-up" /></svg>
+          </button>
+        </div>
+      </div>
+      <ty-projects class="home-projects" kind-tag all-href="https://tiaoyue-guonei.vercel.app/影视/影视-我的项目.html?from=home" hidden inert></ty-projects>
+      <script type="module">
+        import { mountHomeProjects } from "../短视频/短视频-创作项目.js?v=timeline-1";
+        mountHomeProjects();
+      </script>
+    </section>
+
+    <section id="discover" class="block" aria-label="发现灵感">
+      <ty-home-tabs tabs="work" active="work" inspiration-ranking="off" hidden></ty-home-tabs>
+    </section>
+  </main>
+
+  <ty-back-top></ty-back-top>
+  <ty-benefit-dialog wechat-id="123456"></ty-benefit-dialog>
+  <dialog class="promo promo--hot" data-popup="sale" aria-labelledby="promo-title" tabindex="-1">
+    <button class="modal__close promo__close" type="button" aria-label="关闭" data-popup-close><svg class="i"><use href="#i-close" /></svg></button>
+    <header class="sale__hero">
+      <p class="sale__eyebrow"><svg class="i"><use href="#i-spark" /></svg>双 11 季度会员限时直降<svg class="i"><use href="#i-spark" /></svg></p>
+      <h2 class="sale__deal" id="promo-title"><span>低至</span><em>7.3</em><span>折</span></h2>
+    </header>
+    <div class="promo__body">
+      <div class="promo__view promo__view--main">
+        <section class="sale__ticket" aria-label="价格与积分">
+          <div class="sale__ticket-top">
+            <p class="sale__price promo__price"><b>699</b><span>元/季</span><s>原价 947 元</s></p>
+            <p class="sale__total"><span>累计获得</span><b><svg class="i"><use href="#i-spark" /></svg>9159</b><span>积分</span></p>
+          </div>
+          <ul class="sale__parts">
+            <li><span class="sale__part-icon"><svg class="i"><use href="#i-calendar" /></svg></span><p><span>每月到账</span><b>2863<small>×3</small></b></p></li>
+            <li><span class="sale__part-icon"><svg class="i"><use href="#i-wechat" /></svg></span><p><span>企微再领</span><b>570<small>积分</small></b></p></li>
+          </ul>
+        </section>
+        <ul class="sale__gifts" aria-label="赠礼">
+          <li><svg class="i"><use href="#i-gift" /></svg><b>赠礼一</b>《3天AIGC创作营》直播课</li>
+          <li><svg class="i"><use href="#i-gift" /></svg><b>赠礼二</b>千万播放爆款账号方案论</li>
+        </ul>
+        <div class="sale__actions">
+          <a class="btn sale__cta" href="https://tiaoyue-guonei.vercel.app/会员/会员-个人创作会员.html"><svg class="i"><use href="#i-crown" /></svg>成为会员</a>
+          <button class="btn sale__ghost" type="button" data-promo-wechat>额外领取 570 积分</button>
+        </div>
+      </div>
+      <div class="promo__view promo__view--qr">
+        <img class="promo__qr" src="../基座/assets/sidebar/course-qr.png?v=2" alt="企业微信二维码" draggable="false" />
+        <p class="promo__qr-tip">微信扫码添加企微，额外领取 <b>570</b> 积分</p>
+        <button class="promo__link" type="button" data-promo-back><svg class="i"><use href="#i-chevron-l" /></svg>返回福利详情</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="promo promo--hot gift" data-popup="gift" aria-labelledby="gift-title" tabindex="-1">
+    <button class="modal__close promo__close" type="button" aria-label="关闭" data-popup-close><svg class="i"><use href="#i-close" /></svg></button>
+    <figure class="promo__hero" aria-hidden="true"></figure>
+    <header class="promo__head">
+      <span class="promo__eyebrow"><svg class="i"><use href="#i-gift-fill" /></svg>新人限定<svg class="i"><use href="#i-gift-fill" /></svg></span>
+      <h2 class="promo__title gift__title" id="gift-title">你的<em>新人专属礼包</em>已备好</h2>
+    </header>
+    <div class="promo__body">
+      <p class="gift__sub"><svg class="i"><use href="#i-sparkles" /></svg>不讲虚的，全是能直接上手的实操干货！</p>
+      <ol class="gift__list">
+        <li><b class="is-quoted">《AI 创作基础课》</b><span>从按钮讲到出片实现</span></li>
+        <li><b class="is-quoted">《3 天 AIGC 训练营》</b><span>Day1 出图、Day2 生视频、Day3 出成片</span></li>
+        <li><b>千万级爆款提示词模板包</b><span>多套可直接套用公式 + 拆解 PDF</span></li>
+        <li><b>社群 1v1 陪跑</b><span>省积分、避坑、选方向、专属折扣</span></li>
+      </ol>
+      <div class="promo__actions gift__actions">
+        <button class="btn btn--primary promo__cta gift__cta" type="button" data-gift-login>登录领取<svg class="i"><use href="#i-arrow-right" /></svg></button>
+        <button class="gift__skip" type="button" data-popup-close>放弃福利</button>
+      </div>
+    </div>
+  </dialog>
+  <!-- 粘贴文本：操作类弹窗 -->
+  <div class="modal-mask" hidden data-paste-wrap>
+    <form class="modal modal--action" role="dialog" aria-modal="true" aria-labelledby="fl-paste-title" style="--modal-w: 560px" novalidate data-paste-form>
+      <header class="modal__head">
+        <h2 class="modal__title" id="fl-paste-title">粘贴剧本</h2>
+        <button type="button" class="modal__close" aria-label="关闭" data-paste-cancel><svg class="i"><use href="#i-close" /></svg></button>
+      </header>
+      <div class="modal__body">
+        <label class="control control--area"><textarea class="control__input" rows="10" maxlength="300000" placeholder="把剧本正文粘贴到这里，最多 30 万字" aria-label="剧本正文" data-paste-input></textarea></label>
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="modal__btn" data-paste-cancel>取消</button>
+        <button type="submit" class="modal__btn modal__btn--strong" disabled data-paste-ok>确定</button>
+      </footer>
+    </form>
+  </div>
+</body>
+</html>

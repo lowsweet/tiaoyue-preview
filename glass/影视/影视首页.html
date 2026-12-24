@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-page-level="primary" data-style-folder="短剧-Agent模式">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+window.addEventListener('error', event => {
+  const node = event.target
+  if (!node || !['IMG','VIDEO','SOURCE'].includes(node.tagName)) return
+  const url = node.currentSrc || node.src
+  const prefix = location.origin + '/tiaoyue-preview/glass/'
+  if (!url || !url.startsWith(prefix)) return
+  const key = url.slice(prefix.length)
+  if (!/\/assets\/.*\.(jpg|jpeg|webp|png|svg|mp4|webm|mov)(?:\?|$)/i.test(key)) return
+  node.src = 'https://tiaoyue-guonei.vercel.app/' + key
+}, true)
+</script>
+  <meta charset="UTF-8" />
+  <script data-ty-theme-init>// 在样式表之前同步执行；正式构建直接内联，首帧不依赖基座.js 的下载。
+(() => {
+  const root = document.documentElement;
+  let theme, brand;
+  try {
+    theme = localStorage.getItem("ty-theme");
+    brand = localStorage.getItem("ty-brand-v2");
+  } catch {}
+  if (theme === "system") {
+    theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  if (theme !== "light" && theme !== "dark") theme = root.dataset.theme || "dark";
+  const requested = new URLSearchParams(location.search).get("brand");
+  if (requested === "blue" || requested === "purple") brand = requested;
+  root.dataset.theme = theme;
+  if (brand !== "purple") root.dataset.brand = "blue";
+
+  // 样式表加载前，浏览器画布和原生控件也使用相同的配色。
+  const scheme = document.createElement("meta");
+  scheme.name = "color-scheme";
+  scheme.content = theme;
+  document.head.append(scheme);
+})();
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>影视 · 首页</title>
+  
+  <link rel="stylesheet" href="../基座/shared-W7HQSLQ7.css" />
+  <link rel="stylesheet" href="shared-D6CN5HL3.css" />
+  
+  
+  
+  <script src="../基座/shared-EKMLJTZK.js"></script>
+  <script src="../首页/首页-作品数据.js?v=3"></script>
+  <script src="./影视-公共.js?v=20261215-team"></script>
+  <script src="./影视-风格库.js?v=20261218-drama-settings"></script>
+  <script src="./影视首页.js?v=20261223-light-tiers" defer></script>
+<style>/* Shared by the home opening, workbench components and their shadow trees. */
+:root {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-dark.webp?v=b7-2");
+}
+:root[data-theme=light] {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-light.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-light.webp?v=b7-2");
+}
+@media (prefers-reduced-motion:reduce) {
+  :root,:root[data-theme=light] {--ty-busy:var(--ty-poster)}
+}
+/* Compact, alpha-only B7. Keep the existing button, content and a11y state. */
+@keyframes ty-busy-in { from{opacity:0} to{opacity:1} }
+.popt__ico[aria-busy=true], [data-send][aria-busy=true], :is(.news-tool,.ty-release):disabled .news-tool__media,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon {position:relative}
+.popt__ico[aria-busy=true] svg, [data-send][aria-busy=true] svg,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon svg.i {
+  visibility:hidden;animation:none!important;
+}
+.popt__ico[aria-busy=true]::after,[data-send][aria-busy=true]::after,
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon::after,
+.project-guide[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ty-busy) center / 24px 24px no-repeat;
+}
+[data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
+.project-guide[aria-busy=true]::after {
+  position:relative;grid-area:2/1;z-index:2;background-size:56px 56px;background-color:var(--surface-background)
+}
+.project-guide[aria-busy=true] iframe {grid-area:2/1}
+[data-ty-wait]::before {
+  content:"";display:inline-block;flex:none;vertical-align:-.3em;width:1.5em;height:1.5em;
+  margin-inline-end:4px;background:var(--ty-busy) center / contain no-repeat
+}
+@media(prefers-reduced-motion:reduce){
+  .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+  <ty-header cli-href="./影视-CLI.html"></ty-header>
+  <ty-sidebar active="影视"></ty-sidebar>
+
+  <main class="main">
+    <section class="hero" data-hero>
+      <header class="fl-hero">
+        <h1 class="fl-hero__title" data-headline>上传剧本，AI 拆好角色、场景和分镜，<em>每一步都能改</em></h1>
+      </header>
+
+      <!-- 创作台：页签与卡面连成一体。上传剧本 = Agent 模式（默认），一键成片 = 全自动 + 档位，出海/复刻 = 上传视频 + 贴近原片（开始后直接进转绘原片页）；剧本创作暂不显示 -->
+      <div class="fl-board" data-board data-mode="agent">
+        <nav class="fl-tabs" role="tablist" aria-label="创作方式" data-seg>
+          <span class="fl-tabs__thumb" aria-hidden="true"></span>
+          <button type="button" class="fl-tab" role="tab" aria-selected="true" aria-controls="fl-create" data-mode="agent"><svg class="i" aria-hidden="true"><use href="#i-fl-upload-script" /></svg>上传剧本</button>
+          <button type="button" class="fl-tab" role="tab" aria-selected="false" aria-controls="fl-create" data-mode="oneclick"><svg class="i" aria-hidden="true"><use href="#i-fl-oneclick" /></svg>一键成片</button>
+          <button type="button" class="fl-tab" role="tab" aria-selected="false" aria-controls="fl-create" data-mode="redraw"><svg class="i" aria-hidden="true"><use href="#i-fl-overseas" /></svg>出海/复刻</button>
+          <button type="button" class="fl-tab" role="tab" aria-selected="false" aria-disabled="true" data-soon="剧本创作即将上线，敬请期待" hidden><svg class="i" aria-hidden="true"><use href="#i-fl-script" /></svg>剧本创作<ty-tag class="fl-tab__soon" variant="neutral" size="small">敬请期待</ty-tag></button>
+        </nav>
+
+        <div class="fl-body" id="fl-create" role="tabpanel">
+          <div class="fl-main">
+            <div class="fl-drop" data-drop>
+              <div class="fl-drop__empty" data-empty>
+                <span class="upload-folder" aria-hidden="true"><i class="upload-folder__sheet"></i><span class="upload-folder__front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></span></span>
+                <span class="fl-drop__acts">
+                  <button type="button" class="fl-drop__act" data-upload><span data-upload-label>上传剧本</span></button>
+                  <i class="fl-drop__sep" aria-hidden="true" data-paste-sep></i>
+                  <button type="button" class="fl-drop__act" data-paste>粘贴文本</button>
+                  <i class="fl-drop__sep" aria-hidden="true" hidden data-folder-sep></i>
+                  <button type="button" class="fl-drop__act" hidden data-folder>上传文件夹</button>
+                </span>
+                <p class="fl-drop__note" data-note-text>TXT · PDF · DOC · DOCX，30 万字以内，可直接拖入</p>
+              </div>
+              <div class="fl-drop__ready is-off" data-ready>
+                <span class="fl-doc" aria-hidden="true"><i class="fl-doc__page"></i><i class="fl-doc__page"></i><b class="fl-doc__ext" data-ready-ext>PDF</b></span>
+                <span class="fl-ready">
+                  <span class="fl-ready__title"><span class="fl-ready__name" data-ready-name></span><input class="fl-ready__input" type="text" maxlength="40" aria-label="剧本名称" hidden data-rename-input /><button type="button" class="fl-ready__icon" aria-label="重命名" title="重命名" data-rename><svg class="i"><use href="#i-cvs-edit" data-rename-icon /></svg></button></span>
+                  <span class="fl-ready__sub" data-ready-sub></span>
+                </span>
+                <span class="fl-ready__acts"><button type="button" class="fl-ready__icon" aria-label="替换文件" title="替换文件" data-replace><svg class="i"><use href="#i-fl-replace" data-replace-icon /></svg></button><button type="button" class="fl-ready__icon" aria-label="移除" title="移除" data-clear><svg class="i"><use href="#i-cvs-delete" /></svg></button></span>
+              </div>
+              <input type="file" accept=".txt,.pdf,.doc,.docx" hidden data-file />
+              <input type="file" webkitdirectory multiple hidden data-folder-input />
+            </div>
+
+            <!-- 一键成片：推荐档位 / 自定义模型 + 先确认资产 -->
+            <aside class="fl-side" hidden data-side="oneclick">
+              <div class="fl-side__tabs" role="tablist" aria-label="成片配置">
+                <button type="button" class="fl-side__tab" role="tab" aria-selected="true" data-side-tab="tier">推荐档位</button>
+                <button type="button" class="fl-side__tab" role="tab" aria-selected="false" data-side-tab="custom">自定义模型</button>
+              </div>
+              <div class="fl-tiers" role="radiogroup" aria-label="成片档位" data-tiers>
+                <button type="button" class="fl-tier" role="radio" aria-checked="true" data-tier="经济档" data-price="4.0"><span class="fl-badge">推荐</span><span class="fl-tier__name">经济档</span><span class="fl-tier__price">约 <b>4.0</b> 积分/秒</span></button>
+                <button type="button" class="fl-tier" role="radio" aria-checked="false" data-tier="标准档" data-price="5.3"><span class="fl-tier__name">标准档</span><span class="fl-tier__price">约 <b>5.3</b> 积分/秒</span></button>
+                <button type="button" class="fl-tier" role="radio" aria-checked="false" data-tier="精品档" data-price="9.3"><span class="fl-tier__name">精品档</span><span class="fl-tier__price">约 <b>9.3</b> 积分/秒</span></button>
+                <button type="button" class="fl-tier" role="radio" aria-checked="false" data-tier="豪华档" data-price="13.3"><span class="fl-tier__name">豪华档</span><span class="fl-tier__price">约 <b>13.3</b> 积分/秒</span></button>
+              </div>
+              <div class="fl-models" hidden data-models>
+                <div class="fl-models__row"><span class="fl-models__label">图片模型</span>
+                  <ty-model-select variant="field" drop="down"><select aria-label="图片模型" data-image-model>
+                    <option data-logo="./assets/一键成片/model-gimage.png" data-meta="4K · 精修" data-desc="旗舰级画质，光影与文字表现更自然" selected>G Image 2.6 Pro</option>
+                    <option data-logo="./assets/一键成片/model-bimage.png" data-meta="4K" data-desc="角色一致性升级，复杂提示词理解更准">Bimage 2.1</option>
+                    <option data-logo="./assets/一键成片/model-seedream.png" data-meta="2K" data-desc="旗舰级生成与编辑，文字精准、角色一致">Seedream 5.0 Pro</option>
+                  </select></ty-model-select>
+                </div>
+                <div class="fl-models__row"><span class="fl-models__label">视频模型</span>
+                  <ty-model-select variant="field" drop="down"><select aria-label="视频模型" data-video-model>
+                    <option data-logo="./assets/一键成片/model-seedream.png" data-meta="720P · 15s" data-desc="动作稳定，适合大多数剧情" selected>Seedance 2.0</option>
+                    <option data-logo="./assets/一键成片/model-seedream.png" data-meta="1080P · 30s" data-desc="长镜头更连贯，画面细节更好" data-tag="New" data-tag-variant="new">Seedance 2.5</option>
+                    <option data-logo="./assets/一键成片/model-magi.png" data-meta="1080P" data-desc="运镜丰富，适合高规格成片">Magi 1</option>
+                  </select></ty-model-select>
+                </div>
+              </div>
+              <div class="fl-side__foot">
+                <svg class="i" aria-hidden="true"><use href="#i-fl-eye" /></svg>
+                <span class="fl-side__label" id="fl-assets-first">先确认资产，再生图</span>
+                <span class="fl-info" tabindex="0" data-tip="解析完资产后停下，等你确认再出图" data-tip-placement="top" aria-label="先确认资产说明"><svg class="i" aria-hidden="true"><use href="#i-fl-info" /></svg></span>
+                <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="fl-assets-first" data-assets-first><span class="switch__knob"></span></button>
+              </div>
+            </aside>
+
+            <!-- 出海/复刻：贴近原片程度 -->
+            <aside class="fl-side fl-side--redraw" hidden data-side="redraw">
+              <p class="fl-side__title">贴近原片</p>
+              <div class="fl-strength" role="radiogroup" aria-label="贴近原片程度" data-strength>
+                <button type="button" class="fl-str" role="radio" aria-checked="false" data-v="弱" data-desc="画风变化更大，动作大致保留"><b>弱</b><small>画风优先</small></button>
+                <button type="button" class="fl-str" role="radio" aria-checked="true" data-v="中" data-desc="保留主要动作，风格清晰"><span class="fl-badge">推荐</span><b>中</b><small>平衡</small></button>
+                <button type="button" class="fl-str" role="radio" aria-checked="false" data-v="强" data-desc="构图、动作尽量贴近原片，画风变化较轻"><b>强</b><small>贴近原片</small></button>
+              </div>
+              <p class="fl-side__desc" data-strength-desc>保留主要动作，风格清晰</p>
+            </aside>
+          </div>
+
+          <div class="fl-bar">
+            <div class="fl-bar__opts">
+              <ty-dropdown appearance="toolbar" variant="toolbar-project" trigger-icon="fl-project" searchable="搜索项目" empty-text="暂无相关项目"><select aria-label="所属项目" data-project>
+                <option selected>AI解说漫剧-测试组</option>
+                <option>AI内部团队验证-重庆使用</option>
+                <option>个人空间</option>
+              </select></ty-dropdown>
+              <ty-dropdown appearance="toolbar" variant="toolbar-short" trigger-icon="fl-global"><select aria-label="内容地区" data-region>
+                <option selected>国内</option>
+                <option>海外</option>
+              </select></ty-dropdown>
+              <ty-dropdown appearance="toolbar" variant="toolbar-short" trigger-icon="nav-drama" data-drama-kind><select aria-label="类型" data-drama-type>
+                <option value="" disabled selected hidden>类型</option>
+                <option>短剧</option>
+                <option>解说剧</option>
+              </select></ty-dropdown>
+              <span data-hstyle-slot="dropdown__trigger dropdown__trigger--toolbar" data-opt="style"></span>
+              <div class="spec" data-spec data-opt="more">
+                <button type="button" class="dropdown__trigger dropdown__trigger--toolbar" aria-haspopup="dialog" aria-expanded="false" aria-label="创作偏好" title="创作偏好" data-spec-toggle><svg class="i" aria-hidden="true"><use href="#i-fl-more" /></svg></button>
+                <div class="spec__panel fl-spec fl-pref" role="dialog" aria-labelledby="fl-pref-title">
+                  <header class="fl-pref__head"><h2 class="fl-pref__title" id="fl-pref-title">创作偏好</h2><p class="fl-pref__sub">均已按剧本给出默认值，不改也能直接创作</p></header>
+                  <div class="fl-pref__grid">
+                    <div class="field fl-pref__field"><span class="field__label">视频比例</span><ty-select class="control control--select" aria-label="视频比例"><select class="control__input" data-pref="ratio">
+                      <option value="Auto" selected>Auto</option>
+                      <option value="9:16" data-icon="portrait">9:16</option>
+                      <option value="16:9" data-icon="landscape">16:9</option>
+                      <option value="1:1" data-icon="shape-square">1:1</option>
+                    </select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select></div>
+                    <div class="field fl-pref__field"><span class="field__label">场景比例</span><ty-select class="control control--select" aria-label="场景比例"><select class="control__input" data-pref="scene">
+                      <option value="16:9" data-icon="landscape" selected>16:9</option>
+                      <option value="9:16" data-icon="portrait">9:16</option>
+                      <option value="4:3" data-icon="landscape">4:3</option>
+                    </select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select></div>
+                    <div class="field fl-pref__field"><span class="field__label">生图分辨率</span><ty-select class="control control--select" aria-label="生图分辨率"><select class="control__input" data-pref="image-res">
+                      <option value="1K">1K</option>
+                      <option value="2K" selected>2K</option>
+                      <option value="4K">4K</option>
+                    </select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select></div>
+                    <div class="field fl-pref__field"><span class="field__label">视频分辨率</span><ty-select class="control control--select" aria-label="视频分辨率"><select class="control__input" data-pref="video-res">
+                      <option value="480P" selected>480P</option>
+                      <option value="720P">720P</option>
+                      <option value="1080P">1080P</option>
+                    </select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="fl-bar__end">
+              <button type="button" class="fl-optimize" role="checkbox" aria-checked="true" data-optimize><span class="check"><svg class="i"><use href="#i-check" /></svg></span>优化剧本格式</button>
+              <span class="fl-info" tabindex="0" data-tip="自动整理场次、对白与旁白格式，解析更准" data-tip-placement="top" aria-label="优化剧本格式说明" data-optimize-info><svg class="i" aria-hidden="true"><use href="#i-fl-info" /></svg></span>
+              <span class="fl-cost" hidden data-cost></span>
+              <button type="button" class="fl-start" disabled data-start><span data-start-label>立即创作</span><span class="fl-start__cost" data-start-cost><svg class="i" aria-hidden="true"><use href="#i-spark" /></svg>42</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ty-projects kind-tag samples tabs-variant="pill" tabs="我的项目,团队项目" all-href="./影视-我的项目.html"></ty-projects>
+    <ty-home-tabs profile="film" tabs="drama" soon=""></ty-home-tabs>
+  </main>
+
+  <!-- 粘贴文本：操作类弹窗 -->
+  <div class="modal-mask" hidden data-paste-wrap>
+    <form class="modal modal--action" role="dialog" aria-modal="true" aria-labelledby="fl-paste-title" style="--modal-w: 560px" novalidate data-paste-form>
+      <header class="modal__head">
+        <h2 class="modal__title" id="fl-paste-title">粘贴剧本</h2>
+        <button type="button" class="modal__close" aria-label="关闭" data-paste-cancel><svg class="i"><use href="#i-close" /></svg></button>
+      </header>
+      <div class="modal__body">
+        <label class="control control--area"><textarea class="control__input" rows="10" maxlength="300000" placeholder="把剧本正文粘贴到这里，最多 30 万字" aria-label="剧本正文" data-paste-input></textarea></label>
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="modal__btn" data-paste-cancel>取消</button>
+        <button type="submit" class="modal__btn modal__btn--strong" disabled data-paste-ok>确定</button>
+      </footer>
+    </form>
+  </div>
+  <script>
+    const projects = document.querySelector("ty-projects");
+    const showTeam = (team) => {
+      projects.filterFn = (p, f) => !f || p.scope === f;
+      projects._f = team ? "team" : "";
+      projects.setAttribute("all-href", team ? "./影视-我的项目.html?scope=team" : "./影视-我的项目.html");
+      projects.renderCards();
+    };
+    projects.addEventListener("project-tab", (e) => showTeam(e.detail.label === "团队项目"));
+    if (new URLSearchParams(location.search).get("projects") === "team") {
+      const pick = () => {
+        const tab = projects.querySelector('[data-tab="1"]');
+        if (!tab) return requestAnimationFrame(pick);
+        tab.click();
+      };
+      customElements.whenDefined("ty-projects").then(pick);
+    }
+  </script>
+</body>
+</html>

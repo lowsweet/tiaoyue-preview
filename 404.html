@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>跳跃视界</title><a href="/tiaoyue-preview/">返回首页</a>
+<script>
+const prefix = '/tiaoyue-preview/glass/'
+if (location.pathname.startsWith(prefix) && location.pathname.endsWith('.html')) {
+  const url = new URL('https://tiaoyue-guonei.vercel.app')
+  url.pathname = location.pathname.slice(prefix.length - 1)
+  url.search = location.search
+  url.hash = location.hash
+  location.replace(url)
+}
+</script></html>

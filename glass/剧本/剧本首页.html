@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-page-level="primary">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+window.addEventListener('error', event => {
+  const node = event.target
+  if (!node || !['IMG','VIDEO','SOURCE'].includes(node.tagName)) return
+  const url = node.currentSrc || node.src
+  const prefix = location.origin + '/tiaoyue-preview/glass/'
+  if (!url || !url.startsWith(prefix)) return
+  const key = url.slice(prefix.length)
+  if (!/\/assets\/.*\.(jpg|jpeg|webp|png|svg|mp4|webm|mov)(?:\?|$)/i.test(key)) return
+  node.src = 'https://tiaoyue-guonei.vercel.app/' + key
+}, true)
+</script>
+  <meta charset="UTF-8" />
+  <script data-ty-theme-init>// 在样式表之前同步执行；正式构建直接内联，首帧不依赖基座.js 的下载。
+(() => {
+  const root = document.documentElement;
+  let theme, brand;
+  try {
+    theme = localStorage.getItem("ty-theme");
+    brand = localStorage.getItem("ty-brand-v2");
+  } catch {}
+  if (theme === "system") {
+    theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  if (theme !== "light" && theme !== "dark") theme = root.dataset.theme || "dark";
+  const requested = new URLSearchParams(location.search).get("brand");
+  if (requested === "blue" || requested === "purple") brand = requested;
+  root.dataset.theme = theme;
+  if (brand !== "purple") root.dataset.brand = "blue";
+
+  // 样式表加载前，浏览器画布和原生控件也使用相同的配色。
+  const scheme = document.createElement("meta");
+  scheme.name = "color-scheme";
+  scheme.content = theme;
+  document.head.append(scheme);
+})();
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>剧本 · 首页</title>
+  <link rel="stylesheet" href="../基座/shared-W7HQSLQ7.css" />
+  <link rel="stylesheet" href="shared-CEJSSVUX.css" />
+  
+  
+  <script src="../基座/shared-EKMLJTZK.js"></script>
+  <script src="../首页/首页-作品数据.js?v=3" defer></script>
+  <script src="../基座/组件/script-adapt.js?v=6" defer></script>
+  <script type="module" src="../基座/组件/projects.js?v=20261211-spark-hover"></script>
+  <script type="module" src="../基座/组件/script-home.js?v=20261211-canvas-card"></script>
+  <script type="module" src="./接单广场.js?v=20261208-motion"></script>
+  <script src="../基座/组件/home-studio-contour.js?v=7-flush-left" defer></script>
+  
+  
+  
+  <script src="../基座/组件/skill-picker.js?v=script-controls" defer></script>
+  <script src="../影视/影视-技能上传.js?v=20261209-modal-persist" defer></script>
+  
+  <script src="../基座/组件/prompt-card.js?v=20261216-six-lines" defer></script>
+  <script src="../基座/组件/prompt-presets.js?v=script-library" defer></script>
+  <script src="./剧本-首页输入框.js?v=shared" defer></script>
+  <script src="./剧本-首页新版.js?v=first-turn" defer></script>
+  <script type="module" src="../首页/首页-技能.js?v=20261210-skill"></script>
+<link rel="modulepreload" href="../基座/组件/shadow-styles.js?v=1" />
+<link rel="modulepreload" href="../基座/组件/projects.js?v=20261208-spark2" />
+<link rel="modulepreload" href="../基座/组件/feature-card.js?v=22" />
+<link rel="modulepreload" href="../基座/组件/canvas-promo.js?v=15-recruit-pad" />
+<link rel="modulepreload" href="../基座/组件/order-detail.js?v=20261130-settlement-padding" />
+<link rel="modulepreload" href="../基座/组件/order-application.js?v=20261208-motion" />
+<link rel="modulepreload" href="../基座/组件/script-breakdown-data.js?v=1" />
+<link rel="modulepreload" href="接单项目数据.js?v=20261130-linked-projects" />
+<link rel="modulepreload" href="../基座/组件/feature-card-art.js?v=6-agent" />
+<link rel="modulepreload" href="../基座/组件/date-picker.js?v=20261208-motion" />
+<style>/* Shared by the home opening, workbench components and their shadow trees. */
+:root {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-dark.webp?v=b7-2");
+}
+:root[data-theme=light] {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-light.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-light.webp?v=b7-2");
+}
+@media (prefers-reduced-motion:reduce) {
+  :root,:root[data-theme=light] {--ty-busy:var(--ty-poster)}
+}
+/* Compact, alpha-only B7. Keep the existing button, content and a11y state. */
+@keyframes ty-busy-in { from{opacity:0} to{opacity:1} }
+.popt__ico[aria-busy=true], [data-send][aria-busy=true], :is(.news-tool,.ty-release):disabled .news-tool__media,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon {position:relative}
+.popt__ico[aria-busy=true] svg, [data-send][aria-busy=true] svg,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon svg.i {
+  visibility:hidden;animation:none!important;
+}
+.popt__ico[aria-busy=true]::after,[data-send][aria-busy=true]::after,
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon::after,
+.project-guide[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ty-busy) center / 24px 24px no-repeat;
+}
+[data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
+.project-guide[aria-busy=true]::after {
+  position:relative;grid-area:2/1;z-index:2;background-size:56px 56px;background-color:var(--surface-background)
+}
+.project-guide[aria-busy=true] iframe {grid-area:2/1}
+[data-ty-wait]::before {
+  content:"";display:inline-block;flex:none;vertical-align:-.3em;width:1.5em;height:1.5em;
+  margin-inline-end:4px;background:var(--ty-busy) center / contain no-repeat
+}
+@media(prefers-reduced-motion:reduce){
+  .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+  <ty-header></ty-header>
+  <ty-sidebar active="剧本"></ty-sidebar>
+
+  <main class="main main--spaced js-home">
+    <!-- 照交互原型（screenplay-dialogue-creation）：四个页签共用一个输入框，按页签换底栏；输入框下方三个工具入口 -->
+    <section class="hero" aria-labelledby="create-title">
+      <header class="js-hero"><h1 class="js-hero__title" id="create-title">把脑海里的故事，写成下一部好戏</h1></header>
+      <div class="studio studio--refined studio--detached studio--textured studio--joined-tabs sv-studio sv-studio--workshop" data-studio data-tone="film">
+        <svg class="studio__outline" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="studio-contour" />
+            <clipPath id="studio-surface-clip"><use href="#studio-contour" /></clipPath>
+            <mask id="studio-outline-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+              <use class="studio__outline-path" href="#studio-contour" />
+            </mask>
+          </defs>
+          <g clip-path="url(#studio-surface-clip)">
+            <foreignObject width="100%" height="100%"><div class="studio__surface"><div class="studio__tab-glow"></div></div></foreignObject>
+          </g>
+          <use class="studio__outline-base" href="#studio-contour" />
+          <g mask="url(#studio-outline-mask)">
+            <foreignObject width="100%" height="100%"><div class="studio__outline-light"></div></foreignObject>
+          </g>
+        </svg>
+        <nav class="studio__tabs" role="tablist" aria-label="创作类型">
+          <button type="button" role="tab" class="studio__tab" aria-selected="true" aria-controls="js-create" data-studio-tab="chat"><svg class="i studio__tab-icon" aria-hidden="true"><use href="#i-cv-sparkle" /></svg>灵感对话</button>
+          <button type="button" role="tab" class="studio__tab" aria-selected="false" aria-controls="js-create" data-studio-tab="adapt"><svg class="i studio__tab-icon" aria-hidden="true"><use href="#i-network" /></svg>剧本改编</button>
+          <button type="button" role="tab" class="studio__tab" aria-selected="false" aria-controls="js-create" data-studio-tab="novel"><svg class="i studio__tab-icon" aria-hidden="true"><use href="#i-cv-edit" /></svg>小说改编</button>
+          <button type="button" role="tab" class="studio__tab" aria-selected="false" aria-controls="js-create" data-studio-tab="original"><svg class="i studio__tab-icon" aria-hidden="true"><use href="#i-lightbulb" /></svg>原创剧本</button>
+        </nav>
+        <div class="studio__body"><div class="studio__panel" id="js-create"><div class="studio__entries">
+          <span class="studio-atmo" aria-hidden="true"><span class="studio-dots"><span></span></span></span>
+          <form class="composer" data-composer data-composer-variant="script">
+            <script src="./剧本-输入栏模板.js?v=shared"></script>
+          </form>
+        </div></div></div>
+      </div>
+      <nav class="js-quick" aria-label="剧本工具">
+        <a class="js-quick__link" href="./剧本-译制.html"><svg class="i" aria-hidden="true"><use href="#i-js-translate" /></svg>剧本译制</a>
+        <a class="js-quick__link" href="./剧本-拉片.html"><svg class="i" aria-hidden="true"><use href="#i-cv-editor" /></svg>视频拉片</a>
+        <a class="js-quick__link" href="./剧本-拆本分析.html"><svg class="i" aria-hidden="true"><use href="#i-file-search" /></svg>剧本分析</a>
+      </nav>
+    </section>
+
+
+    <ty-script-projects card="canvas" heading="我的项目" conversation-href="./剧本-对话.html" hidden></ty-script-projects>
+    <ty-home-tabs profile="script" tabs="inspiration,order,projects" active="inspiration" soon="" inspiration-href="./剧本-剧情介绍.html" scroll-mode="workspace"></ty-home-tabs>
+  </main>
+
+  <!-- 迁移麦芽数据：首次迁移 -->
+  <div class="modal-mask" data-mig-modal hidden>
+    <section class="modal modal--action mig" role="dialog" aria-modal="true" aria-labelledby="mig-title">
+      <header class="modal__head"><h2 class="modal__title" id="mig-title">迁移麦芽数据</h2><button type="button" class="modal__close" aria-label="关闭" data-mig-close><svg class="i"><use href="#i-close" /></svg></button></header>
+      <div class="modal__body">
+        <section class="mig__sec">
+          <h3 class="mig__label">迁移账号</h3>
+          <div class="mig__account" data-mig-account></div>
+        </section>
+        <section class="mig__sec">
+          <h3 class="mig__label">迁入项目</h3>
+          <ty-select class="control control--select" aria-label="迁入项目"><select data-mig-project><option value="" disabled selected>请选择迁入项目</option></select><svg class="i control__chevron"><use href="#i-chevron" /></svg></ty-select>
+          <p class="mig__hint">迁移的数据将归入所选项目。</p>
+        </section>
+        <section class="mig__info">
+          <div class="mig__info-row"><b>数据截止时间</b><b class="mig__time" data-mig-cutoff></b></div>
+          <p class="mig__hint">仅迁移该时间及之前的麦芽剧本数据，后续数据不再同步。</p>
+          <hr class="mig__divider" />
+          <b>迁移范围</b>
+          <ul class="mig__scope">
+            <li>拉片解析记录</li>
+            <li>对话记录（灵感对话、文档对话）</li>
+            <li>剧本文档记录</li>
+          </ul>
+        </section>
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="modal__btn" data-mig-close>取消</button>
+        <button type="button" class="modal__btn modal__btn--strong" data-mig-start disabled>确认迁移</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 迁移失败：重新迁移 -->
+  <div class="modal-mask" data-mig-retry-modal hidden>
+    <section class="modal modal--action mig" role="dialog" aria-modal="true" aria-labelledby="mig-retry-title">
+      <header class="modal__head"><h2 class="modal__title" id="mig-retry-title">重新迁移</h2><button type="button" class="modal__close" aria-label="关闭" data-mig-close><svg class="i"><use href="#i-close" /></svg></button></header>
+      <div class="modal__body">
+        <div class="mig__fail" role="alert">
+          <svg class="i mig__fail-icon"><use href="#i-alert" /></svg>
+          <div><b data-mig-fail-title></b><p>已成功迁移的数据会保留。重试时，系统会自动跳过这些数据，只迁移尚未成功迁移的数据。</p></div>
+        </div>
+        <section class="mig__sec">
+          <h3 class="mig__label">迁移账号</h3>
+          <div class="mig__account" data-mig-account></div>
+        </section>
+        <section class="mig__sec">
+          <h3 class="mig__label">迁入项目</h3>
+          <label class="control"><input class="control__input" aria-label="迁入项目" data-mig-retry-project disabled /></label>
+          <p class="mig__hint">剩余数据将继续迁入原项目。</p>
+        </section>
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="modal__btn" data-mig-close>取消</button>
+        <button type="button" class="modal__btn mig__btn-primary" data-mig-retry>重新迁移</button>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    /* 迁移麦芽数据：「我的项目」Tab 行右侧、搜索前面的临时入口。状态 idle → running → failed / done；演示用，不记本地，刷新回到未迁移（?migrate=running|failed|done 直接看某个状态） */
+    (() => {
+      const ACCOUNT = { phone: "138****5678", name: "小麦" };
+      const FAIL_AT = 80;
+      const $ = (s, root = document) => root.querySelector(s);
+      const pad = (n) => String(n).padStart(2, "0");
+      const stamp = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      let mig = { state: "idle" };
+      const demo = new URLSearchParams(location.search).get("migrate");
+      if (demo === "running") mig = { state: "running", pct: 20, project: "默认项目", attempt: 1 };
+      if (demo === "failed") mig = { state: "failed", pct: FAIL_AT, project: "默认项目", attempt: 1 };
+      if (demo === "done") mig = { state: "done", pct: 100, project: "默认项目" };
+      if (demo === "idle") mig = { state: "idle" };
+
+      const modal = $("[data-mig-modal]");
+      const retryModal = $("[data-mig-retry-modal]");
+      const projectSelect = $("[data-mig-project]");
+      const startBtn = $("[data-mig-start]");
+      document.querySelectorAll("[data-mig-account]").forEach((el) => {
+        el.innerHTML = `<span><small>手机号</small><b>${ACCOUNT.phone}</b></span><span><small>花名</small><b>${ACCOUNT.name}</b></span>`;
+      });
+
+      let entry = null;
+      function paint() {
+        if (!entry) return;
+        const btn = $("[data-migrate]", entry);
+        $(".mig-entry__note", entry).hidden = mig.state === "done";
+        const svg = (id, cls = "") => `<svg class="i${cls ? ` ${cls}` : ""}" aria-hidden="true"><use href="#i-${id}" /></svg>`;
+        btn.className = `btn btn--soft btn--compact mig-btn${mig.state === "idle" ? "" : ` is-${mig.state}`}`;
+        btn.innerHTML = mig.state === "running"
+          ? `${svg("loader", "mig-btn__spin")}<span>数据迁移中</span><span class="mig-btn__bar"><i style="width: ${mig.pct}%"></i></span><span class="mig-btn__pct">${mig.pct}%</span>`
+          : mig.state === "failed"
+            ? `${svg("alert")}<span>迁移失败 <span class="mig-btn__pct">${mig.pct}%</span></span><span class="mig-btn__sep" aria-hidden="true"></span><span class="mig-btn__retry">${svg("refresh")}重新迁移</span>`
+            : mig.state === "done"
+              ? `${svg("ok-fill")}<span>数据已全部迁移完成</span>`
+              : `${svg("folder-transfer")}<span>迁移麦芽数据</span>`;
+        btn.setAttribute("aria-label", mig.state === "running" ? `数据迁移中 ${mig.pct}%` : mig.state === "failed" ? `迁移失败 ${mig.pct}%，点击重新迁移` : mig.state === "done" ? `麦芽数据已迁移完成，已归入「${mig.project}」` : "迁移麦芽数据");
+      }
+
+      let timer = 0;
+      function run() {
+        clearInterval(timer);
+        timer = setInterval(() => {
+          const failAt = mig.attempt === 1 ? FAIL_AT : 100;
+          mig.pct = Math.min(failAt, mig.pct + (mig.pct < 60 ? 4 : 2));
+          if (mig.pct >= failAt && failAt < 100) {
+            clearInterval(timer);
+            mig.state = "failed";
+            TY.toast(`迁移失败，已成功迁移的数据会保留`);
+          } else if (mig.pct >= 100) {
+            clearInterval(timer);
+            mig.state = "done";
+            TY.toast(`麦芽数据已迁移完成，已归入「${mig.project}」`);
+          }
+          paint();
+        }, 600);
+      }
+
+      const open = (el) => { el.hidden = false; $(".modal__close", el).focus(); };
+      const close = (el) => { el.hidden = true; };
+      for (const el of [modal, retryModal]) {
+        el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-mig-close]")) close(el); });
+      }
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(modal); close(retryModal); } });
+
+      function openStart() {
+        const items = $("ty-script-projects ty-projects")?.items || [];
+        const names = [...new Set(["默认项目", ...items.map((it) => it.project).filter(Boolean)])];
+        projectSelect.innerHTML = `<option value="" disabled selected>请选择迁入项目</option>${names.map((n) => `<option>${n.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))}</option>`).join("")}`;
+        projectSelect.dispatchEvent(new Event("change"));
+        startBtn.disabled = true;
+        $("[data-mig-cutoff]").textContent = stamp();
+        open(modal);
+      }
+      projectSelect.addEventListener("change", () => { startBtn.disabled = !projectSelect.value; });
+      startBtn.addEventListener("click", () => {
+        mig = { state: "running", pct: 0, project: projectSelect.value, cutoff: $("[data-mig-cutoff]").textContent, attempt: 1 };
+        close(modal);
+        paint(); run();
+        TY.toast("已开始迁移麦芽数据，可继续其他操作");
+      });
+
+      function openRetry() {
+        $("[data-mig-fail-title]").textContent = `上次迁移在 ${mig.pct}% 时失败`;
+        $("[data-mig-retry-project]").value = mig.project || "默认项目";
+        open(retryModal);
+      }
+      $("[data-mig-retry]").addEventListener("click", () => {
+        mig = { ...mig, state: "running", attempt: (mig.attempt || 1) + 1 };
+        close(retryModal);
+        paint(); run();
+        TY.toast("已重新开始迁移，已迁移的数据会自动跳过");
+      });
+
+      function mount() {
+        const actions = $(".js-projects-actions .section__actions") || $("ty-script-projects ty-projects .section__actions");
+        if (!actions) return requestAnimationFrame(mount);
+        entry = actions.querySelector(".mig-entry");
+        if (!entry) {
+          entry = document.createElement("span");
+          entry.className = "mig-entry";
+          entry.innerHTML = `<span class="mig-entry__note"><svg class="i" aria-hidden="true"><use href="#i-info" /></svg>临时入口，仅用于迁移剧本数据<svg class="i" aria-hidden="true"><use href="#i-arrow-right" /></svg></span><button type="button" class="btn btn--soft btn--compact mig-btn" data-migrate>迁移麦芽数据</button>`;
+          actions.prepend(entry);
+          $("[data-migrate]", entry).addEventListener("click", () => {
+            if (mig.state === "running") return TY.toast(`数据迁移中（${mig.pct}%），完成后会通知你`);
+            if (mig.state === "failed") return openRetry();
+            if (mig.state === "done") return TY.toast(`麦芽数据已迁移完成，已归入「${mig.project}」`);
+            openStart();
+          });
+        }
+        paint();
+        if (mig.state === "running" && !timer) run();
+      }
+      mount();
+      customElements.whenDefined("ty-home-tabs").then(() => {
+        document.querySelector("ty-home-tabs")?.addEventListener("tab-change", () => requestAnimationFrame(mount));
+      });
+    })();
+  </script>
+</body>
+</html>
