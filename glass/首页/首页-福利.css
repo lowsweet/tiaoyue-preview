@@ -1,0 +1,388 @@
+/* The foreground has no panel. The tint belongs to the viewport, not the card. */
+html .ty-perk {
+  /* Both themes put the card and its type on a dark scrim. */
+  --key:#ffdf87; --soft:#e6e6ecce;
+  --packet:min(280px, 61vw, 39vh);
+  position:fixed; inset:0; margin:0; padding:32px 16px; width:100%; height:100%; height:100dvh;
+  max-width:none; max-height:none; box-sizing:border-box;
+  color:#fff; background:transparent; border:0; border-radius:0; box-shadow:none;
+  font:400 14px/20px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  text-align:left; overflow:hidden; overscroll-behavior:contain; isolation:isolate;
+}
+html .ty-perk[open] {display:grid; justify-items:center; align-items:safe center}
+html .ty-perk[data-phase=open] {overflow-y:auto}
+html .perk-guide {--key:var(--ty-water-2)}
+html .perk-qr {--key:var(--pack-crest)}
+/* Hold one scrim through the login fade and the in-page packet. */
+html .ty-perk[data-from-login] {z-index:1300}
+body:is([data-ty-perk-open=pending],[data-ty-perk-open=guide])::before {
+  content:"";position:fixed;inset:0;z-index:1299;pointer-events:auto;
+}
+html .ty-perk::backdrop, body:is([data-ty-perk-open=pending],[data-ty-perk-open=guide])::before {background:rgba(11,12,16,.81)}
+html[data-theme=light] .ty-perk::backdrop,
+html[data-theme=light] body:is([data-ty-perk-open=pending],[data-ty-perk-open=guide])::before {background:rgba(10,11,17,.75)}
+/* Keep fixed navigation in place. WebKit can skip a blur on ::backdrop. */
+body[data-ty-perk-open] > :is(ty-header,ty-sidebar,ty-announcement,.home-main,.fest-field) {
+  filter:blur(10px) saturate(.6)
+}
+.ty-perk *, .perk-preview * {box-sizing:border-box}
+.ty-perk :is(p,h2,ul,li) {padding:0;margin:0;list-style:none;color:inherit}
+.ty-perk [hidden] {display:none!important}
+.ty-perk :is(button,a), .perk-preview button {
+  display:flex;align-items:center;justify-content:center;gap:8px; padding:0;
+  border:0; background:transparent; color:inherit; font:inherit; cursor:pointer;
+  text-decoration:none; -webkit-tap-highlight-color:transparent;
+}
+.ty-perk[open] :is(button,a):focus-visible, .perk-preview button:focus-visible .perk-preview-link {outline:2px solid var(--key,var(--ty-selection-ink));outline-offset:4px}
+.ty-perk .i {width:18px;height:18px;flex:none}
+/* The shared row owns the glint, tracking and press motion. Replace only
+   its sidebar plate, leaving both optical layers behind the label. */
+:is(.ty-perk,.perk-preview) .ty-glass-row {position:relative;isolation:isolate}
+:is(.ty-perk,.perk-preview) .ty-glass-row::after {
+  border-image:none;border-radius:inherit;-webkit-mask:none;mask:none;
+}
+.ty-perk .perk-close {
+  position:fixed;top:max(24px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));z-index:5;
+  border-radius:50%;width:36px;height:36px;color:var(--ty-clear-ink)
+}
+.ty-perk .perk-close::after {background:var(--ty-float);box-shadow:var(--ty-float-edge)}
+.ty-perk .perk-close:is(:hover,:focus-visible)::after {background:var(--ty-option-face);box-shadow:var(--ty-option-shadow)}
+.ty-perk .perk-primary {
+  --control-light:var(--ty-selection-light);
+  width:100%;height:48px;padding:0 14px;
+  border-radius:24px;corner-shape:var(--ty-corner-shape);
+  font:550 14px/20px "TY Numeric","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  color:var(--ty-dye-ink);
+}
+.ty-perk .perk-primary::after {
+  background:var(--ty-dye-wash) var(--ty-selection-fill);box-shadow:var(--ty-dye-shadow);
+}
+.ty-perk .perk-primary:is(:hover,:focus-visible)::after {background-color:var(--ty-dye-depth);box-shadow:var(--ty-dye-over)}
+/* Like the header login, press the glint only. Keep the plate and text stationary. */
+.ty-perk .perk-primary.ty-glass-row:active::after {transform:none;box-shadow:var(--ty-dye-down)}
+/* Both stages use the foil inks, including during a seasonal theme. */
+:is(.perk-vip,.perk-qr) .perk-primary {
+  --ty-selection-fill:var(--pack-base);--ty-dye-depth:var(--pack-crest);
+  --control-light:#fff8d34d;
+  --ty-dye-shadow:inset 0 1px 1px var(--pack-crest),inset 0 -2px 3px #83440840,0 3px 10px -5px var(--pack-shade);
+  --ty-dye-over:inset 0 1px 2px white,inset 0 -2px 3px #83440840,0 3px 12px -4px var(--pack-shade);
+  --ty-dye-down:inset 0 2px 4px #92521166,inset 0 -1px 1px var(--pack-crest);
+  color:#492706
+}
+:is(.perk-vip,.perk-qr) .perk-primary::after,
+ty-header[data-fest-palette=garnet] ~ .perk-guide .perk-primary::after {
+  background-image:linear-gradient(var(--ty-selection-fill),var(--ty-selection-fill)),var(--ty-dye-wash);
+  background-blend-mode:color,normal,screen,screen,soft-light
+}
+ty-header[data-fest-palette=garnet] ~ .perk-guide .perk-primary {
+  --ty-selection-fill:var(--ty-water-4);--ty-dye-depth:var(--pack-base);
+  --ty-dye-shadow:inset 0 1px 1px #d2f5ff,inset 0 -2px 3px #001c9970,0 3px 10px -5px var(--pack-crest);
+  --ty-dye-over:inset 0 1px 2px #d2f5ff,inset 0 -2px 3px #001c9970,0 3px 12px -4px var(--pack-crest);
+  --ty-dye-down:inset 0 2px 4px #001c9970,inset 0 -1px 1px #d2f5ff;
+}
+ty-announcement button.ty-offer-gift {padding:0;background:transparent;font:inherit;font-weight:600;border:0;cursor:pointer}
+ty-announcement button.ty-offer-gift:hover {text-decoration:underline;text-underline-offset:3px}
+
+/* Sealed stage */
+.ty-perk .unpack-stage {
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding-inline:inherit;z-index:2;overflow:hidden
+}
+/* In short viewports shrink only the packet, preserving its aspect ratio. */
+.unpack-box {position:relative;height:calc(var(--packet) * 18 / 11);min-height:0;aspect-ratio:11/18;isolation:isolate}
+.unpack-box::before {
+  content:"";position:absolute;inset:-14%;border-radius:50%;
+  background:radial-gradient(ellipse closest-side,var(--key),transparent);opacity:.17;pointer-events:none;
+}
+.ty-perk .parcel {
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  cursor:grab;overflow:visible;isolation:isolate;outline-offset:7px
+}
+.ty-perk .parcel:active {cursor:grabbing}
+.parcel *, .mini-parcel * {pointer-events:none}
+.parcel::before {content:"";position:absolute;inset:15% 5% 3%;border-radius:5%;box-shadow:0 18px 48px #02030a70}
+.unpack-film,.parcel-art {display:block;position:absolute;inset:0;width:100%;height:100%}
+.unpack-film {isolation:isolate;transform-origin:50% 96%}
+.parcel-art {inset:-3%;width:106%;height:106%}
+.unpack-strip {position:absolute;left:-25%;top:-64%;width:150%;height:88%;pointer-events:none}
+.parcel-foil {position:absolute;left:-28%;top:-52%;width:156%;height:158%;display:block}
+.parcel[data-foil] .unpack-film {visibility:hidden}
+.parcel[data-foil] .unpack-strip,.mini-parcel[data-foil] img {visibility:hidden}
+.parcel-cue {
+  position:absolute;right:calc(100% + 12px);top:6%;color:white;white-space:nowrap;
+  font:600 16px/1.3 "Kaiti SC",KaiTi,cursive;transform:rotate(-7deg);transition:opacity .12s;
+}
+.parcel-cue svg {display:block;width:55px;position:relative;left:12px;top:2px}
+.parcel:active .parcel-cue,.parcel[data-tearing] .parcel-cue {opacity:0}
+@media(max-width:500px) {.parcel-cue {display:none}}
+.unpack-light {
+  position:absolute;inset:-14% -20% 54%;background:radial-gradient(ellipse closest-side,#fff,var(--key) 22%,transparent);
+  opacity:0;pointer-events:none;mix-blend-mode:screen;z-index:2
+}
+/* Keep both actions on the same axis without narrowing the benefit copy. */
+.unpack-invite,.perk-actions {width:min(100%,240px)}
+.perk-actions {justify-self:center}
+.unpack-invite {position:relative;flex:none;margin-top:56px;text-align:center}
+.ty-perk h2 {font-size:20px;line-height:26px;font-weight:600}
+.ty-perk[data-phase=opening] .unpack-stage {pointer-events:none}
+/* The printed offer moves with the card. Title, benefits and actions stay still. */
+.perk-result {
+  --qr-size:128px;--detail-gap:12px;
+  width:min(100%,320px);
+  display:grid;grid-template-columns:minmax(0,1fr);
+  justify-items:center;gap:16px;
+}
+.ty-perk .perk-result h2 {text-align:center;margin-bottom:8px}
+.ty-perk[data-phase=sealed] .perk-result {visibility:hidden}
+@media (prefers-reduced-motion:no-preference) {
+  .ty-perk:not([data-phase=open]) :is(#perk-title,.perk-card,.perk-info,.parcel,.unpack-strip) {will-change:transform,opacity}
+  body[data-ty-perk-open] #studio .ty-fest :is(.fest-burst,.fest-snow) {animation-play-state:paused}
+}
+/* A single portrait outline clips the chrome, film grain and foil type together.
+   Keep a little space for the heading and actions on short screens. */
+.perk-card-slot {
+  width:min(100%,clamp(174px,75vh - 342px,258px));
+  position:relative;container-type:inline-size
+}
+.perk-result > :is(h2,.perk-info) {z-index:1}
+.perk-backlight {
+  /* The volume spans 4.5 × 3.5 card widths, clipped only at the viewport. */
+  position:absolute;inset:calc(50% - 175cqw) max(-175%,50% - 50vw);pointer-events:none;overflow:hidden;
+}
+/* Keep the focal point and aspect ratio intact on narrow viewports. */
+.perk-backlight:empty::before,.perk-backlight canvas {
+  position:absolute;top:0;left:50%;width:450cqw;margin-left:-225cqw;height:100%;
+}
+/* No moving layers when WebGL is unavailable or motion is reduced. */
+.perk-backlight:empty::before {
+  content:"";opacity:.37;
+  background:conic-gradient(from 20deg,transparent,var(--pack-base) 11%,transparent 14%,var(--pack-crest) 19%,transparent 26%,var(--pack-base) 34%,transparent 48%,var(--pack-crest) 59%,transparent 65%,var(--pack-base) 72%,transparent 75%,var(--pack-crest) 79%,transparent 95%),
+    radial-gradient(ellipse closest-side,var(--pack-crest),var(--pack-base) 32%,transparent 92%);
+  --fade:radial-gradient(ellipse closest-side,#000 24%,#0006 50%,transparent 97%);
+  -webkit-mask-image:var(--fade);mask-image:var(--fade)
+}
+@media(prefers-reduced-motion:no-preference) {
+  .perk-backlight:empty::before {animation:perk-in .68s .48s ease-out backwards}
+}
+.perk-card {
+  --light-x:50%;--light-y:50%;--logo-alpha:.94;
+  --foil-x:calc(var(--light-x) * .76 + var(--light-y) * .24);
+  --foil:linear-gradient(111deg,#fff,#bdcee6 13%,#fdfefe 26%,#a2b5d4 36%,#f9fdff 48%,
+    #fff 51%,#ccdbf1 55%,#adbcd3 65%,#fff 83%,#c9dafa) var(--foil-x) 0 / 300% 100%;
+  position:relative;width:100%;aspect-ratio:3/4;border-radius:22px;corner-shape:var(--ty-corner-shape);
+  isolation:isolate;overflow:hidden;background:#071638;
+  transform:perspective(900px);backface-visibility:hidden;
+  box-shadow:0 2px 5px #0002,0 16px 40px -10px #0007;
+  user-select:none;-webkit-user-select:none;-webkit-font-smoothing:antialiased;
+}
+.perk-water,.perk-water canvas,.perk-engraving,.perk-card::after {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none
+}
+.perk-water {background:center/cover no-repeat}
+.perk-guide .perk-water {background-image:url("./assets/福利/water-guide.webp")}
+.perk-vip .perk-water {background-image:url("./assets/福利/water-vip.webp?v=honey")}
+.perk-qr .perk-water {background-image:url("./assets/福利/water-qr.webp?v=champagne")}
+.perk-card::after {
+  content:"";border-radius:inherit;corner-shape:inherit;
+  box-shadow:inset 0 0 0 1px #c8e2ff33,inset 0 1px 1px #e6f5ff26;
+  background:radial-gradient(ellipse at var(--light-x) var(--light-y),#daf3ff14,transparent 65%)
+}
+.perk-engraving {
+  display:flex;flex-direction:column;align-items:center;text-align:center;padding:8% 8% max(30px,13%);
+  background:radial-gradient(ellipse 78% 31% at 50% 0,#010921ba,#01092177 46%,transparent 100%),
+    radial-gradient(ellipse 100% 55% at 50% 94%,#010818dd,#000d2ca6 62%,transparent 100%);
+}
+:is(.perk-vip,.perk-qr) .perk-card {
+  background:#20150b;
+  --foil:linear-gradient(111deg,#fff,var(--pack-crest) 13%,#fffef9 26%,#dfbe8e 36%,#fffcf1 48%,
+    #fff 51%,#fff2d8 55%,#e3cda8 65%,#fff 83%,var(--pack-crest)) var(--foil-x) 0 / 300% 100%
+}
+:is(.perk-vip,.perk-qr) .perk-card::after {
+  box-shadow:inset 0 0 0 1px #ffecb133,inset 0 1px 1px #fff8d326;
+  background:radial-gradient(ellipse at var(--light-x) var(--light-y),#fff8d314,transparent 65%)
+}
+:is(.perk-vip,.perk-qr) .perk-engraving {
+  background:radial-gradient(ellipse 78% 36% at 50% 0,#170e03f7,#241403bf 46%,transparent 100%),
+    radial-gradient(ellipse 100% 55% at 50% 94%,#160b03f0,#211201ba 62%,transparent 100%)
+}
+.perk-card .parcel-brand {
+  width:40%;aspect-ratio:107/29;margin-bottom:auto;
+  opacity:var(--logo-alpha);background:var(--foil);
+  -webkit-mask:url("../../brand/uiarc-lockup.svg") center/contain no-repeat;
+  mask:url("../../brand/uiarc-lockup.svg") center/contain no-repeat;
+}
+.perk-engraving .perk-metal {
+  display:block;width:fit-content;background:var(--foil);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.perk-inscription {
+  font:600 17px/1.32 "PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:clamp(15px,6.8cqw,18px);letter-spacing:.08em;text-indent:.08em;margin-bottom:6px
+}
+.perk-summary,.perk-prizes {
+  font-family:var(--ty-numeric-rounded);font-variant-numeric:tabular-nums
+}
+.perk-summary {position:relative;width:100%;display:grid;justify-items:center;font-size:12px;line-height:18px;font-weight:500}
+/* Captions sit below the shared number baseline without moving the label. */
+.perk-caption {position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap}
+.perk-caption s {margin-right:12px;text-decoration-color:#cfd6dd}
+.perk-value {white-space:nowrap;line-height:1}
+.perk-value strong {
+  font-size:36px;font-size:clamp(32px,16cqw,42px);line-height:1.08;font-weight:var(--ty-num-display);
+  letter-spacing:-.025em;margin-inline:6px
+}
+.perk-value span {display:inline-block;width:2em;font-size:13px;font-weight:500;text-align:right}
+.perk-value span:last-child {text-align:left}
+.perk-qr-image {
+  display:block;background:#fff;box-shadow:0 4px 21px #35234621;
+  border-radius:12px;padding:8px;corner-shape:var(--ty-corner-shape)
+}
+.perk-info {width:100%;min-width:0;display:grid;gap:16px}
+/* Two 24 + 18 px rows and a scannable code set the common action baseline.
+   Content can still grow when text wraps or the member code expands. */
+.perk-details {
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;
+  gap:var(--detail-gap);min-height:calc(2 * (42px + var(--detail-gap)) + var(--qr-size))
+}
+.perk-prizes {width:100%;display:grid;gap:var(--detail-gap)}
+.perk-prizes:has(> li:nth-child(3)) {gap:calc(var(--detail-gap) + 8px)}
+.perk-prizes li {font-size:16px;line-height:24px;font-weight:400;text-align:center;text-wrap:balance}
+.perk-prizes b {font-weight:var(--ty-num-total)}
+.perk-prizes small b {font-weight:var(--ty-num-detail)}
+.perk-prizes small {display:block;color:var(--soft);font-size:12px;line-height:18px}
+.ty-perk .perk-benefit {width:100%;padding-inline:20px;text-align:center}
+.perk-benefit small {display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.perk-benefit .perk-link {display:inline-flex;align-items:center;gap:2px;white-space:nowrap;color:var(--key)}
+.perk-benefit .perk-link .i {width:12px;height:12px}
+.perk-benefit:is(:hover,:focus-visible) .perk-link {color:white}
+.perk-benefit:active .perk-link {opacity:.72}
+.perk-benefit[aria-expanded=false] .i {transform:rotate(90deg)}
+.perk-benefit[aria-expanded=true] .i {transform:rotate(-90deg)}
+.perk-details .perk-qr-image {width:var(--qr-size);height:auto}
+
+.perk-preview {
+  position:fixed;z-index:1250;top:0;right:0;box-sizing:border-box;
+  width:min(528px,100vw);padding:48px 24px 38px;
+  --field-size:min(724px,134vw);
+  --veil:radial-gradient(ellipse 100% 100% at right top,#000 68%,#000d 75%,#0002 90%,transparent);
+  --ground:7 18 36;--spill:#124187;--flare:#366ddd;
+  color:#fff
+}
+html[data-theme=light] .perk-preview {
+  --ground:241 247 255;--spill:#accfff;--flare:#dff5ff;color:#101c30
+}
+/* The feathered area has no hit target. Only the package and copy take
+   over the corner from the header. Keep the blur stationary under the rays. */
+.perk-preview::before,.perk-rays {
+  position:absolute;right:0;top:0;width:var(--field-size);height:var(--field-size);
+  pointer-events:none;z-index:-1
+}
+.perk-preview::before {
+  content:"";height:calc(var(--field-size) * .74);
+  -webkit-mask-image:var(--veil);mask-image:var(--veil);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  background:radial-gradient(ellipse 100% 100% at right top,var(--flare),var(--spill) 12%,
+    rgb(var(--ground)) 53%,rgb(var(--ground) / .96) 61%,rgb(var(--ground) / .5) 74%,
+    rgb(var(--ground) / .12) 83%,transparent 94%)
+}
+.perk-rays {
+  background:radial-gradient(circle at top right,#e5fcff96,transparent 12%);
+  transform-origin:top right
+}
+.perk-rays canvas {width:100%;height:100%;display:block}
+.perk-preview button {
+  width:100%;min-height:240px;padding:0 16px 0 32px;justify-content:flex-start;gap:38px;
+  font-size:14px;line-height:21px;font-weight:400;text-align:left;overflow:visible;outline:none
+}
+.perk-preview-copy {display:flex;flex-direction:column;align-items:flex-start;padding-block:18px}
+.perk-preview-copy strong {font-size:22px;line-height:30px;font-weight:600}
+.perk-preview-value {display:flex;align-items:baseline;gap:6px;margin:10px 0 6px}
+.perk-preview-value b {font-size:21px;font-weight:650}
+.perk-preview-value b span {font:var(--ty-num-display) 40px/44px var(--ty-numeric-rounded)}
+.perk-preview-detail {opacity:.86}
+.perk-preview-link {
+  display:grid;place-items:center;height:48px;min-width:156px;margin-top:24px;
+  border-radius:24px;corner-shape:var(--ty-corner-shape);font-weight:550;
+  box-shadow:var(--ty-option-shadow),0 6px 18px -6px var(--ty-lens-shadow);
+  background:var(--ty-pane)
+}
+.perk-preview-link.ty-glass-row::after {
+  background:radial-gradient(ellipse 62% 56% at 83% -14%,var(--ty-cap),transparent),
+    radial-gradient(ellipse 34% 11% at 20% 105%,var(--ty-gleam),transparent),
+    linear-gradient(158deg,var(--ty-reflect),transparent 48%,var(--ty-lens-light));
+  box-shadow:inset -1px 1px 1px var(--ty-cap),inset 1px -1px 1px var(--ty-cap),
+    inset 0 -2px 4px var(--ty-clear-band),inset 0 2px 5px var(--ty-reflect)
+}
+.perk-preview button:focus-visible .perk-preview-link::before {opacity:1}
+.perk-preview button:active .perk-preview-link::after {opacity:.68}
+.mini-slot {position:relative;flex:0 0 152px;height:0}
+.mini-parcel .parcel-foil {left:-6%;top:-6%;width:112%;height:112%}
+.mini-parcel {
+  position:absolute;top:0;margin-top:-81.8%;width:100%;aspect-ratio:11/18;
+  transform:rotate(-7deg);isolation:isolate
+}
+.mini-parcel::before {
+  content:"";position:absolute;inset:8% 6% 2%;border-radius:12%;
+  box-shadow:0 12px 24px var(--ty-float-shadow),0 8px 36px var(--ty-selection-tint)
+}
+@media(max-width:527px),(max-height:380px) {
+  .perk-preview {padding:30px 12px}
+  .perk-preview button {padding-inline:5%;gap:5%;min-height:clamp(174px,47vw,216px)}
+  .mini-slot {flex-basis:30%;top:5px}
+  .perk-preview-copy {font-size:clamp(12px,3.35vw,14px);line-height:1.5}
+  .perk-preview-copy strong {font-size:clamp(17px,4.7vw,22px);line-height:1.35}
+  .perk-preview-value {margin:6px 0 4px;gap:4px;flex-wrap:wrap}
+  .perk-preview-value b {font-size:17px}
+  .perk-preview-value b span {font-size:clamp(28px,8.3vw,36px);line-height:1.1}
+  .perk-preview-link {margin-top:16px;min-width:126px;height:40px}
+}
+@media(max-width:740px){
+  html .ty-perk {padding:64px 16px 24px}
+  .ty-perk .perk-close {top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+}
+@media(max-height:840px), (max-width:740px) {
+  .perk-result {--detail-gap:10px;--qr-size:120px}
+}
+@media(max-height:720px) {
+  .perk-result {--detail-gap:8px;--qr-size:116px}
+  .perk-result,.perk-info {gap:12px}
+  .ty-perk .perk-result h2 {margin-bottom:4px}
+}
+@media(max-height:700px) and (max-width:740px) {
+  html .ty-perk {padding-block:20px}
+}
+@media(max-height:520px){
+  html .ty-perk {--packet:min(36vw,32vh)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ty-perk .ty-glass-row::before,.perk-preview .ty-glass-row::before,.parcel-cue {transition:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ty-perk::backdrop {animation:perk-dim .2s ease-out both}
+  body[data-ty-perk-open=pending] .ty-signin-main {
+    animation:perk-signin-exit .19s var(--ty-ease-water) both;
+  }
+  .unpack-box {animation:perk-in .36s cubic-bezier(.18,.76,.19,1) both}
+  .ty-perk[data-from-login] .unpack-box {animation:perk-arrive .46s var(--ty-ease-water) both}
+  .ty-perk[data-from-login] .unpack-invite {animation-delay:.16s}
+  .ty-perk[data-from-login] :is(.parcel-cue,.perk-close) {animation:perk-dim .2s .16s ease-out backwards}
+  .perk-preview::before,.perk-rays,.perk-preview button {
+    animation:perk-dim var(--ty-time-dye) ease-out backwards;
+    transition:opacity var(--ty-time-dye) ease-out
+  }
+  .perk-preview[data-closing] :is(.perk-rays,button),.perk-preview[data-closing]::before {opacity:0}
+  .unpack-invite {animation:perk-in .29s .09s ease-out backwards}
+  .ty-perk[data-phase=open] .perk-card {will-change:transform;pointer-events:none}
+  .ty-perk .i {transition:transform var(--ty-time-feedback) var(--ty-ease-water)}
+  .perk-link {transition:color var(--ty-time-feedback),opacity var(--ty-time-feedback)}
+  .perk-benefit[data-prizes]:is(:hover,:focus-visible) .i {transform:translateX(2px)}
+}
+@keyframes perk-in {from{opacity:0;transform:translateY(10px) scale(.975)}}
+@keyframes perk-signin-exit {to{opacity:0;transform:translateY(-6px) scale(.976)}}
+@keyframes perk-arrive {
+  from {opacity:0;transform:translateY(12px) scale(.94)}
+  72% {opacity:1;transform:translateY(-2px) scale(1.006)}
+  to {opacity:1;transform:none}
+}
+@keyframes perk-dim {from{opacity:0}}

@@ -37,6 +37,48 @@ window.addEventListener('error', event => {
   document.head.append(scheme);
 })();
 </script>
+  
+  <script>
+    // Reserve the final workspace centreline before the base elements upgrade.
+    (() => {
+      let mode
+      try { mode = localStorage.getItem('ty-home-sidebar') } catch {}
+      const pinned = mode ? mode === 'pinned' : matchMedia('(min-width: 1360px)').matches
+      const root = document.documentElement
+      root.classList.add('has-sidebar')
+      root.dataset.tyDock = matchMedia('(min-width: 768px)').matches && pinned ? 'pinned' : 'closed'
+      let ribbon = true
+      try {
+        ribbon = sessionStorage.getItem('ty-announce-closed') !== '1' ||
+          new URLSearchParams(location.search).get('previewAnnouncement') === '1'
+      } catch {}
+      root.dataset.tyPreparing = ribbon ? 'ribbon' : 'plain'
+      // Also release the original controls if an enhancement failed to load.
+      document.addEventListener('DOMContentLoaded', () => delete root.dataset.tyPreparing, {once:true})
+    })()
+    // Start a fresh local demo in the visitor state. Respect an existing demo account.
+    try {
+      const preview = new URL(location.href)
+      const state = preview.searchParams.get('login')
+      if (state === '0' || state === '1') {
+        localStorage.setItem('ty-login', state)
+        preview.searchParams.delete('login')
+        history.replaceState(history.state, '', preview)
+      }
+      if (localStorage.getItem('ty-login') !== '1') {
+        sessionStorage.setItem('ty-login-session','1')
+        localStorage.setItem('ty-login','0')
+        sessionStorage.setItem('ty-popup-shown','1')
+      }
+    } catch {}
+  </script>
+  <link rel="modulepreload" href="/tiaoyue-preview/icons/openai.js?v=b30878549b45">
+  <link rel="modulepreload" href="/tiaoyue-preview/icons/shortcut-motion.js?v=b30878549b45">
+  <link rel="modulepreload" href="/tiaoyue-preview/icons/account.js?v=b30878549b45">
+  <link rel="modulepreload" href="../基座/组件/member-banner.js">
+  <link rel="preload" as="script" href="/tiaoyue-preview/glass-optics.js">
+  <link rel="preload" as="script" href="/tiaoyue-preview/glass.js">
+  <script type="module" src="/tiaoyue-preview/icons/home.js?v=b30878549b45" data-local-workbenches></script>
   <style>/* Shared by the home opening, workbench components and their shadow trees. */
 :root {
   --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
@@ -65,6 +107,8 @@ window.addEventListener('error', event => {
   background:var(--ty-busy) center / 24px 24px no-repeat;
 }
 [data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.popt__ico, [data-send])[aria-busy=true]::after,
+[data-ty-wait]::before {filter:var(--ty-wave-tone,none)}
 :is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
 .project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
 .project-guide[aria-busy=true]::after {
@@ -79,411 +123,328 @@ window.addEventListener('error', event => {
   .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
 }
 
-:root {
-  --ty-night:#03051b;
-  --ty-depth:rgba(21,28,155,.70);
-  --ty-fill:rgba(24,35,164,.60);
-  --ty-beam:rgba(55,110,255,.46);
-  --ty-ice:rgba(114,203,255,.54);
-  --ty-object:clamp(134px,21vmin,210px);
-}
-:root[data-theme=light] {
-  --ty-night:#fbfcff;
-  --ty-depth:rgba(154,178,255,.38);
-  --ty-fill:var(--ty-depth);
-  --ty-beam:rgba(96,194,255,.52);
-  --ty-ice:rgba(240,253,255,.9);
-}
+#ty-transition { display:none }
 :root[data-ty-boot]::before,#ty-opening {
-  position:fixed;inset:0;z-index:2147483646;
-  display:grid;place-items:center;
+  content:"";position:fixed;inset:0;z-index:2147483646;
   overflow:hidden;isolation:isolate;contain:strict;
   pointer-events:auto;touch-action:none;
+  /* The poster is a square crop spanning 2.5 wave units, matching surge(). */
+  background:#01040c url("./tide/dark.webp") center / max(100vmax,min(217.5vw,222.5vh)) auto no-repeat;
   animation:ty-escape .1s 5.6s forwards;
 }
-:root[data-ty-boot]::before,#ty-opening:not([data-sky]) {
-  content:"";
-  background:
-    radial-gradient(ellipse 29% 133% at 50% 32%,var(--ty-beam),35%,transparent),
-    radial-gradient(ellipse 55% 108% at 50% 46%,var(--ty-fill),35%,transparent),
-    radial-gradient(ellipse 94% 116% at 50% 52%,var(--ty-depth),35%,transparent),
-    var(--ty-night);
+:root[data-theme=light][data-ty-boot]::before,
+:root[data-theme=light] #ty-opening {background-color:#eff6ff;background-image:url("./tide/light.webp")}
+#ty-opening::part(water) {display:block;width:100%;height:100%;pointer-events:none}
+#ty-opening[data-mounted] {animation:none}
+#ty-opening[data-still]::before {
+  content:"";position:absolute;inset:0;background:url("../../brand/uiarc-mark.svg") center/28vmin auto no-repeat;
 }
-:root[data-ty-boot]::after {
-  content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:none;
-  background:var(--ty-poster) center/var(--ty-object) var(--ty-object) no-repeat;
-  animation:ty-escape .1s 5.6s forwards;
+/* Without WebGL, crossfade the mark and its surrounding water as one layer. */
+#ty-opening[data-still][data-fest-palette=garnet]:not([data-water])::after {
+  content:"";position:absolute;inset:0;
+  background:url("../../brand/uiarc-mark-garnet.svg") center/28vmin auto no-repeat,
+    #0b0204 url("./tide/garnet-dark.webp") center / max(100vmax,min(217.5vw,222.5vh)) auto no-repeat;
+  animation:ty-opening-dye .4s linear;
 }
-#ty-opening canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#ty-opening .ty-mark {
-  position:relative;overflow:hidden;width:var(--ty-object);height:var(--ty-object);
-  contain:strict;isolation:isolate;pointer-events:none;
-  background:var(--ty-poster) center / contain no-repeat;
-  animation:ty-arrive .8s cubic-bezier(.2,.6,.25,1);
+:root[data-theme=light] #ty-opening[data-still][data-fest-palette=garnet]:not([data-water])::after {
+  background-color:#fff8f3;
+  background-image:url("../../brand/uiarc-mark-garnet-light.svg"),url("./tide/garnet-light.webp")
 }
-#ty-opening[data-playing] .ty-mark {background:none}
-#ty-opening .ty-mark img {
-  position:absolute;top:0;left:0;display:block;
-  width:1200%;height:1100%;max-width:none;max-height:none;
-  will-change:transform;pointer-events:none;user-select:none;
-}
-#ty-opening::after {
-  content:"";position:absolute;width:min(64vmin,620px);aspect-ratio:1;
-  pointer-events:none;background:radial-gradient(closest-side,var(--ty-ice),32%,transparent);
-  opacity:0;animation:ty-illuminate 1.5s ease-in-out both;
-}
-#ty-opening[data-fallback] {animation:ty-fade .48s ease-out forwards}
-@keyframes ty-illuminate {from{opacity:.035;transform:scale(.7)}42%{opacity:.24}to{opacity:0;transform:scale(1.12)}}
-@keyframes ty-arrive {from{opacity:.72;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes ty-fade {to{opacity:0;pointer-events:none}}
+@keyframes ty-opening-dye {from{opacity:0}to{opacity:1}}
+:root #ty-opening[data-water]:is([data-primed],[data-reveal]) {background:none;animation:none}
+#ty-opening[data-water]::before {display:none}
 @keyframes ty-escape {to{visibility:hidden;opacity:0;pointer-events:none}}
 @media(prefers-reduced-motion:reduce) {
-  #ty-opening,:root[data-ty-boot]::before,:root[data-ty-boot]::after {display:none}
+  #ty-opening,:root[data-ty-boot]::before {display:none}
 }
-</style><script>// Run just after the site's theme bootstrap, before its blocking stylesheets.
+
+/* The 20:9 still spans the full projection of liquid.js. Crop from the
+   centre and apply the title and lower fade at their actual page positions. */
+body > .ty-aurora {
+  height:548px;
+  --tide-center:50%;
+  --tide-radius:40vw;
+  --tide-title:168px;
+}
+@media(min-width:768px) {
+  html[data-ty-dock=pinned] body > .ty-aurora {
+    --tide-center:calc(50% + (var(--dock-width) + var(--dock-gap)) / 2);
+    --tide-radius:calc((100vw - var(--dock-width) - var(--dock-gap)) * .4);
+  }
+}
+/* Share the masked still with the account frost when a canvas is unreadable. */
+body > .ty-aurora:not([data-tide])::before, .ty-profile-water {
+  content:"";position:absolute;inset:0;
+  background:url("./tide/home-dark.webp") center top / max(100vw,222.2222vh) 100vh no-repeat;
+  --tide-fade:linear-gradient(#000c, rgba(0,0,0,.9) 13%, #000 26% 31%, rgba(0,0,0,.844) 45.25%,
+    rgba(0,0,0,.5) 59.5%, rgba(0,0,0,.156) 73.75%, transparent 88%);
+  --tide-shade:radial-gradient(ellipse var(--tide-radius) 164px at var(--tide-center) var(--tide-title),
+    rgba(0,0,0,.46), rgba(0,0,0,.58) 25%, rgba(0,0,0,.80) 50%, rgba(0,0,0,.94) 75%, #000);
+  -webkit-mask-image:var(--tide-fade),var(--tide-shade);
+  -webkit-mask-composite:source-in;
+  mask-image:var(--tide-fade),var(--tide-shade);
+  mask-composite:intersect;
+}
+:root[data-theme=light] body > .ty-aurora:not([data-tide])::before,
+:root[data-theme=light] .ty-profile-water {background-image:url("./tide/home-light.webp")}
+body > .ty-aurora > .ty-tide {
+  display:block;position:absolute;inset:0 0 auto;width:100%;pointer-events:none;
+}
+body > .ty-aurora:not([data-tide]) > .ty-tide {visibility:hidden}
+html[data-ty-dock] ty-sidebar.ty-side:not([data-fest-palette]) {
+  --dock-surface:linear-gradient(rgba(20,26,40,.47),rgba(26,28,31,.92) 380px);
+}
+html[data-ty-dock][data-theme=light] ty-sidebar.ty-side:not([data-fest-palette]) {
+  --dock-surface:linear-gradient(rgba(250,253,255,.46),rgba(251,251,252,.92) 380px);
+}
+</style><script>// Inline after the site's theme bootstrap, before the blocking stylesheets.
 ;(() => {
   const root=document.documentElement
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  const navigation=performance.getEntriesByType('navigation')[0]
-  if(reduced.matches || window!==window.top || navigation?.type==='back_forward')return
+  const replay=window.frameElement?.hasAttribute('data-guide-opening')
+  const navigation=performance.getEntriesByType('navigation')[0]?.type
+  const light=Number(root.dataset.theme==='light')
+  if(window!==window.top && !replay)return
+  // A click can dismiss the intro before the home styles are applied.
+  // Request only the current theme, including entries with no intro.
+  const still=document.createElement('link')
+  still.rel='preload'
+  still.as='image'
+  still.href=light?'./tide/home-light.webp':'./tide/home-dark.webp'
+  document.head.append(still)
+  if(reduced.matches || navigation==='back_forward')return
 
-  const light=root.dataset.theme==='light'
-  const theme=light?'light':'dark'
-  const cols=12,rows=11,count=128,msPerFrame=1000/60,revealPose=109
-  const revealAt=revealPose*msPerFrame,spreadDuration=660
-  root.setAttribute('data-ty-boot','')
-  const sheet=new Image()
-  sheet.alt=''
-  sheet.fetchPriority='high'
-  sheet.src='/tiaoyue-preview/loading/home/atlas-'+theme+'.webp?v=b7-5'
-  const ready=sheet.decode().then(()=>true,()=>false)
-  const layer=document.createElement('div')
-  layer.id='ty-opening'
-  layer.setAttribute('role','status')
-  layer.setAttribute('aria-label','正在加载跳跃视界')
-  const mark=document.createElement('div')
-  mark.className='ty-mark'
-  mark.setAttribute('aria-hidden','true')
-  const surface=document.createElement('canvas')
-  surface.setAttribute('aria-hidden','true')
-  const ctx=surface.getContext('2d')
-  let spin,dissolve,delay,frame,prepared,done=false
-  const parsed=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+  // The silhouette locks at 84% of the formation clock. Its highlights
+  // continue to move through the hold, independently of the exit curve.
+  const crestAt=1640, hold=920, spreadDuration=1180, lead=320
+  // Request the existing brand geometry before the parser starts the home
+  // bundles. A fetch inside the worker would wait for its full module graph.
+  const mark=fetch('../../brand/uiarc-mark.svg',{priority:'high'})
+    .then(r=>r.ok?r.text():'').catch(()=>'')
+  const tide=import('./tide/opening.js').catch(()=>null)
   const events=new AbortController()
   const opts={signal:events.signal}
-  // Use navigation time, independent of how long a particular browser
-  // spends parsing the homepage. Never jump ahead if the atlas arrives late.
-  const launchAt=1040
-  const safety=setTimeout(finish,5500)
-  function finish(){
+  const parsed=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+  let worker,local,done=false,ready=false,animations=[],timer,raf
+  if(window.Worker && HTMLCanvasElement.prototype.transferControlToOffscreen){
+    try{
+      worker=new Worker('./tide/opening-worker.js',{type:'module'})
+      worker.onerror=e=>{e.preventDefault();worker?.terminate();worker=null}
+    }catch{}
+  }
+  root.setAttribute('data-ty-boot','')
+  // Retire the canvas inside its own tree. Removing a child from the page
+  // would wake every menu observer and invalidate document-wide :has rules.
+  const layer=document.createElement('div')
+  layer.id='ty-opening'
+  const waterRoot=layer.attachShadow({mode:'open'})
+  // A late decoration can wait for normal completion or any skip path.
+  layer.tyFinished=new Promise(resolve=>events.signal.addEventListener('abort',()=>resolve(),{once:true}))
+  // The account controls and campaign switch share one header. Wait for the
+  // first layout after both writes instead of forcing it in an animation frame.
+  let headerFit
+  layer.tyFitHeader=header=>{
+    if(!header||headerFit)return
+    headerFit=new ResizeObserver(()=>{
+      headerFit.disconnect()
+      headerFit=null
+      if(header.isConnected)header.fit?.()
+    })
+    headerFit.observe(header)
+  }
+  layer.setAttribute('role','status')
+  layer.setAttribute('aria-label','正在加载跳跃视界')
+  let surface=document.createElement('canvas')
+  surface.setAttribute('part','water')
+  surface.setAttribute('aria-hidden','true')
+  waterRoot.append(surface)
+  const size=()=>[innerWidth,innerHeight,devicePixelRatio]
+  const fest=()=>Number(layer.dataset.festPalette==='garnet')
+  function send(data){
+    if(worker)worker.postMessage(data)
+    else local?.update(data)
+  }
+  function stop(){
+    worker?.terminate()
+    worker=null
+    local?.close()
+    local=null
+  }
+  function uncover(){
+    if(layer.hasAttribute('data-reveal'))return
+    layer.setAttribute('data-reveal','')
+    document.dispatchEvent(new CustomEvent('ty-uncover',{detail:layer.tyWaterOffset||0}))
+  }
+  let safety=setTimeout(finish,5400)
+  let released=false
+  function release(){
+    // The home surface is already exposed as the last corners drain.
+    // Its listener runs once, even if WebKit delivers the clear frame first.
+    if(released||fest())return
+    released=true
+    layer.dispatchEvent(new Event('ty-water-release'))
+  }
+  function finish(completed){
     if(done)return
     done=true
     clearTimeout(safety)
-    clearTimeout(delay)
-    cancelAnimationFrame(frame)
-    spin?.cancel()
-    dissolve?.cancel()
+    clearTimeout(timer)
+    cancelAnimationFrame(raf)
     events.abort()
     observer.disconnect()
-    layer.remove()
-    root.removeAttribute('data-ty-boot')
-    sheet.removeAttribute('src')
-    prepared=null
+    stop()
+    // Refraction uses no fill. Completed effects have already released
+    // their transforms; cancelling them again dirties every control.
+    if(completed!==true)for(const anim of animations)anim.cancel()
+    animations=[]
+    if(completed===true)release()
+    else if(released)layer.dispatchEvent(new Event('ty-water-skip'))
+    if(root.hasAttribute('data-ty-boot'))root.removeAttribute('data-ty-boot')
+    uncover()
+    layer.id='ty-transition'
+    waterRoot.replaceChildren()
+    delete layer.tyFitHeader
+    delete layer.tyFinished
+    delete layer.tyHomeReady
+    delete layer.tyWaterOffset
+    for(const name of layer.getAttributeNames())if(name!=='id')layer.removeAttribute(name)
   }
 
-  // This loop runs unchanged in a dedicated worker or on the main thread.
-  // Each draw replaces exactly one full tile, including its alpha. Never
-  // clear the visible surface between frames or slide a crop across the atlas.
-  function paintTiles({target,source,start,count,cols,step}){
-    const g=target.getContext('2d')
-    const size=target.width
-    let last=-1,handle
-    const raf=typeof requestAnimationFrame==='function'
-    g.globalCompositeOperation='copy'
-    function paint(){
-      const t=performance.timeOrigin+performance.now()-start
-      const n=Math.max(0,Math.min(count-1,Math.floor(t/step)))
-      if(n>last){
-        g.drawImage(source,(n%cols)*size,Math.floor(n/cols)*size,size,size,0,0,size,size)
-        last=n
+  function atFrame(time,paint){
+    timer=setTimeout(()=>{
+      raf=requestAnimationFrame(()=>{ if(!done)paint() })
+    },Math.max(0,time-performance.now()))
+  }
+
+  function startSpread(){
+    // Safari may wake the timer late. Use the actual handoff for both
+    // clocks and keep the canvas until its final clear frame is drawn.
+    uncover()
+    const now=performance.now()
+    if(!fest())atFrame(now+spreadDuration-120,release)
+    return now
+  }
+
+  let tintEnd=0
+  function split(){
+    // The normal hold already covers the dye. Only a late atlas can put
+    // the last few colour frames under the split and the first home paint.
+    if(tintEnd>performance.now())return atFrame(tintEnd,split)
+    const now=startSpread()
+    send({start:now,duration:spreadDuration})
+    for(const anim of animations)anim.startTime=now
+  }
+
+  async function prepare(target){
+    const mod=await tide
+    if(done)return
+    const start=Math.max(target,performance.now()+150)
+    clearTimeout(safety)
+    safety=setTimeout(finish,spreadDuration+lead+1000)
+    if(ready){
+      if(mod)animations=mod.refraction(spreadDuration)
+      atFrame(start-160,()=>{
+        document.dispatchEvent(new CustomEvent('ty-prime-water',{detail:layer.tyWaterOffset}))
+        // Leave the opaque background in place until a complete frame of
+        // the underlying water is available. A lost renderer cannot trap us.
+        let primed=false
+        function prime(){
+          if(done||primed)return
+          primed=true
+          clearTimeout(timer)
+          layer.setAttribute('data-primed','')
+          atFrame(start,split)
+        }
+        if(fest()||!layer.tyHomeReady)return prime()
+        timer=setTimeout(prime,420)
+        layer.tyHomeReady.then(prime,prime)
+      })
+      return
+    }
+    if(!mod)return finish()
+    const poster=await mod.poster(size(),light,fest())
+    if(done)return
+    const ctx=surface.getContext('2d')
+    if(!ctx||!poster)return finish()
+    surface.width=poster.width
+    surface.height=poster.height
+    atFrame(start,()=>{
+      const cancel=mod.uncover(ctx,poster,startSpread(),spreadDuration,()=>finish(true))
+      layer.setAttribute('data-water','')
+      events.signal.addEventListener('abort',cancel,{once:true})
+    })
+  }
+
+  async function play(){
+    await parsed
+    if(done)return
+    clearTimeout(safety)
+    safety=setTimeout(finish,4200)
+    layer.setAttribute('data-mounted','')
+    const lock=ready ? layer.tyWaterOffset+.84*crestAt : 0
+    const target=Math.max(lock,performance.now())+hold
+    atFrame(target-lead,()=>prepare(target))
+  }
+
+  function onState({state,offset}){
+    if(done)return
+    if(state==='clear' || state==='lost')return finish(state==='clear')
+    if(state!=='ready')return
+    ready=true
+    layer.tyWaterOffset=offset
+    layer.setAttribute('data-water','')
+    play()
+  }
+  async function mount(){
+    const svg=await mark
+    if(done)return
+    const settings={brand:document.querySelector('style[data-ty-brand]')?.textContent,
+      light,epoch:performance.timeOrigin,crestAt,mark:svg}
+    async function fallback(){
+      if(done||ready)return
+      stop()
+      // A transferred canvas cannot be reused on the main thread.
+      const fresh=surface.cloneNode()
+      surface.replaceWith(fresh)
+      surface=fresh
+      try{
+        const {veil}=await import('./tide/veil.js')
+        if(done)return
+        local=veil({...settings,canvas:surface,size:size(),fest:fest()},onState)
+      }catch{
+        if(done)return
+        const plain=surface.cloneNode()
+        surface.replaceWith(plain)
+        surface=plain
+        layer.setAttribute('data-still','')
+        play()
       }
-      if(n<count-1)handle=raf?requestAnimationFrame(paint):setTimeout(paint,Math.max(1,(n+1)*step-t))
     }
-    paint()
-    return ()=>raf?cancelAnimationFrame(handle):clearTimeout(handle)
-  }
-
-  function tileWorker(){
-    self.onmessage=({data})=>{
-      paintTiles(data)
-      self.postMessage('painted')
-    }
-  }
-
-  function fixedMark(start){
-    const clock={start:performance.timeOrigin+start,count,cols,step:msPerFrame}
-    const createSurface=()=>{
-      const target=document.createElement('canvas')
-      target.width=target.height=sheet.naturalWidth/cols
-      return target
-    }
-    const target=createSurface()
-    let worker,watchdog,stop,closed=false
-    function local(){
-      if(closed||stop)return
-      clearTimeout(watchdog)
-      worker?.terminate()
-      worker=null
-      const canvas=createSurface()
-      stop=paintTiles({...clock,target:canvas,source:sheet})
-      mark.replaceChildren(canvas)
-      layer.setAttribute('data-playing','')
-    }
-    function cancel(){
-      closed=true
-      clearTimeout(watchdog)
-      worker?.terminate()
-      stop?.()
-    }
-    if(!target.transferControlToOffscreen||!window.createImageBitmap||!window.Worker){
-      local()
-      return {cancel}
-    }
-    // Keep the poster visible until a complete tile is ready to present.
-    // If a particular WebKit build cannot transfer the bitmap, switch to
-    // the same single-tile painter without restarting the animation clock.
-    const script=new Blob([paintTiles.toString(),'\n(',tileWorker.toString(),')()'],{type:'text/javascript'})
-    const url=URL.createObjectURL(script)
+    if(!worker)return fallback()
     try{
-      worker=new Worker(url)
-      worker.onerror=local
-      worker.onmessage=()=>{
-        if(closed||stop)return
-        clearTimeout(watchdog)
-        mark.replaceChildren(target)
-        layer.setAttribute('data-playing','')
-      }
-      watchdog=setTimeout(local,Math.max(550,start-performance.now()+100))
-      createImageBitmap(sheet).then(source=>{
-        if(closed||stop){source.close();return}
-        const canvas=target.transferControlToOffscreen()
-        worker.postMessage({...clock,target:canvas,source},[canvas,source])
-      }).catch(local)
-    }catch{
-      local()
-    }finally{
-      URL.revokeObjectURL(url)
-    }
-    return {cancel}
-  }
-
-  function movingSheet(origin,start){
-    mark.append(sheet)
-    const lead=start-origin
-    const duration=lead+count*msPerFrame
-    const poses=[]
-    for(let n=0;n<count;n++){
-      const x=-100*(n%cols)/cols,y=-100*Math.floor(n/cols)/rows
-      const transform='translate3d('+x+'%,'+y+'%,0)'
-      poses.push({transform,offset:n===0?0:(lead+n*msPerFrame)/duration})
-      poses.push({transform,offset:(lead+(n+1)*msPerFrame)/duration})
-    }
-    const motion=sheet.animate(poses,{duration,fill:'both'})
-    motion.startTime=origin
-    layer.setAttribute('data-playing','')
-    return motion
-  }
-
-  function play(backdrop){
-    prepared={backdrop,levels:lightSource(),...waves()}
-    const origin=document.timeline.currentTime ?? performance.now()
-    const start=Math.max(launchAt,performance.now()+msPerFrame)
-    // WebKit can flash adjacent tiles when compositing abrupt changes of
-    // transform. Keep the glass stationary in its own surface on that engine.
-    const webkit=navigator.vendor==='Apple Computer, Inc.'||CSS.supports('-webkit-touch-callout','none')
-    spin=webkit?fixedMark(start):movingSheet(origin,start)
-    dissolve=mark.animate([
-      {opacity:1,transform:'scale(1)'},
-      {offset:.38,opacity:.93,transform:'scale(1.24)'},
-      {opacity:0,transform:'scale(2.25)'}
-    ],{delay:revealAt,duration:320,easing:'cubic-bezier(.32,0,.38,1)',fill:'forwards'})
-    dissolve.startTime=start
-    function align(now){
-      if(done)return
-      if(now<start+revealAt-msPerFrame/2){
-        frame=requestAnimationFrame(align)
-        return
-      }
-      // If a blocking resource took longer than the entire spin,
-      // give the page its full reveal instead of skipping to the end.
-      const target=start+revealAt
-      reveal(now-target>100?now:target,now)
-    }
-    parsed.then(()=>{
-      if(done)return
-      delay=setTimeout(()=>{frame=requestAnimationFrame(align)},Math.max(0,start+revealAt-performance.now()-70))
-    })
-  }
-
-  function buffer(w,h=w){
-    const c=document.createElement('canvas')
-    c.width=w
-    c.height=h
-    return c.getContext('2d')
-  }
-  // Reuse the same backlight for the stationary sky and the moving veil.
-  // A soft field only needs a small texture, independent of display density.
-  function sky(){
-    const w=innerWidth,h=innerHeight
-    const scale=Math.min(1,960/Math.max(w,h))
-    const W=surface.width=Math.max(1,Math.round(w*scale))
-    const H=surface.height=Math.max(1,Math.round(h*scale))
-    const bg=buffer(W,H)
-    bg.fillStyle=light?'#fbfcff':'#03051b'
-    bg.fillRect(0,0,W,H)
-    // Smooth tails fade out long before the edge of each light. Avoid
-    // reading computed styles while the homepage is still being parsed.
-    function spot(y,rx,ry,rgb,alpha){
-      bg.save()
-      bg.translate(W*.5,H*y)
-      bg.scale(W*rx,H*ry)
-      const g=bg.createRadialGradient(0,0,0,0,0,1)
-      for(let i=0;i<=32;i++){
-        const r=i/32
-        const opacity=alpha*Math.exp(-5.6*r*r)*(1-r**6)
-        g.addColorStop(r,'rgba('+rgb+','+opacity+')')
-      }
-      bg.fillStyle=g
-      bg.fillRect(-1,-1,2,2)
-      bg.restore()
-    }
-    if(light){
-      spot(.51,.92,1.12,'154,178,255',.38)
-      spot(.48,.54,1.1,'154,178,255',.38)
-      spot(.28,.27,1.2,'96,194,255',.52)
-    }else{
-      spot(.52,.94,1.16,'21,28,155',.70)
-      spot(.46,.55,1.08,'24,35,164',.60)
-      spot(.32,.29,1.33,'55,110,255',.46)
-    }
-    bg.fillStyle=light?'rgba(240,253,255,.9)':'rgba(114,203,255,.54)'
-    for(let i=0;i<36;i++){
-      bg.globalAlpha=.22+i%5*.12
-      const d=i%4===0?1.6:1
-      bg.fillRect(((i*61.8+11)%100)*W/100,((i*i*1.47+6)%100)*H/100,d,d)
-    }
-    ctx.drawImage(bg.canvas,0,0)
-    layer.setAttribute('data-sky','')
-    return bg.canvas
-  }
-
-  // The final four tiles contain bloom rendered directly from pose 109.
-  function lightSource(){
-    const tile=sheet.naturalWidth/cols
-    return Array.from({length:4},(_,i)=>{
-      const lens=buffer(tile)
-      lens.drawImage(sheet,(count+i)%cols*tile,(rows-1)*tile,tile,tile,0,0,tile,tile)
-      return lens.canvas
-    })
-  }
-
-  // The two lobes flow in opposite directions out of the curved glass.
-  // Rasterize these soft shapes once. The reveal only scales cached textures.
-  function waves(){
-    const cut=buffer(384),glow=buffer(384)
-    const lobe=(g,x,y,rx,ry,angle,stops)=>{
-      g.save()
-      g.translate(192+x,192+y)
-      g.rotate(angle)
-      g.scale(rx,ry)
-      const grad=g.createRadialGradient(0,0,0,0,0,1)
-      for(const [at,tint] of stops)grad.addColorStop(at,tint)
-      g.fillStyle=grad
-      g.fillRect(-1,-1,2,2)
-      g.restore()
-    }
-    // Keep the brightest part on the glass. Broad, low-contrast
-    // shoulders overlap without drawing a circular rim on the night sky.
-    const hole=[],upper=[],lower=[]
-    for(let i=0;i<=36;i++){
-      const r=i/36
-      const soft=r*r*(3-2*r)
-      const a=(1-soft)**1.25
-      const b=Math.exp(-((r-.43)**2)/.073)*(1-r**3)
-      hole.push([r,'rgba(0,0,0,'+a+')'])
-      upper.push([r,'rgba(126,194,255,'+b*(light ? .43 : .34)+')'])
-      lower.push([r,'rgba(146,150,255,'+b*(light ? .44 : .32)+')'])
-    }
-    for(const sign of [-1,1]){
-      lobe(cut,sign*24,sign*17,161,136,-.32,hole)
-      lobe(glow,sign*24,sign*17,161,136,-.32,sign<0?upper:lower)
-    }
-    return {hole:cut.canvas,light:glow.canvas}
-  }
-
-  function reveal(start,now){
-    layer.setAttribute('data-reveal','')
-    const {backdrop,levels,hole,light:radiance}=prepared
-    const {width:w,height:h}=surface
-    const unit=Math.min(210,Math.max(134,.21*Math.min(innerWidth,innerHeight)))*w/innerWidth
-    const reach=Math.hypot(w,h)
-    ctx.translate(w/2,h/2)
-    const stamp=(texture,size,alpha,op='source-over')=>{
-      if(alpha<=0)return
-      ctx.globalCompositeOperation=op
-      ctx.globalAlpha=Math.max(0,Math.min(1,alpha))
-      ctx.drawImage(texture,-size/2,-size/2,size,size)
-    }
-    function spread(now){
-      if(done)return
-      const t=Math.max(0,(now-start)/spreadDuration)
-      if(t>=1)return finish()
-      const u=t*t*(3-2*t)
-      const rise=Math.min(1,t*5)
-      const power=rise*rise*(3-2*rise)*(1-t*t)
-      const extent=unit*1.16+reach*2.65*u
-      ctx.globalCompositeOperation='copy'
-      ctx.globalAlpha=1-t**4
-      ctx.drawImage(backdrop,-w/2,-h/2)
-      const size=unit*(1.78+.95*t)+reach*1.8*u
-      // The first transparent pixels follow the actual glass silhouette.
-      // Its two highlights broaden and merge as the page comes into view.
-      stamp(levels[1],size,power*Math.max(0,1-1.85*t),'destination-out')
-      stamp(hole,extent,Math.min(1,t*t*10),'destination-out')
-      stamp(radiance,extent,power*.38)
-      const blend=light?'source-over':'lighter'
-      stamp(levels[3],size*1.68,power*.95,blend)
-      stamp(levels[2],size*1.27,power*.88,blend)
-      stamp(levels[1],size,power*(1-u)*.58,blend)
-      stamp(levels[0],unit*(1.78+2*u),power*Math.max(0,1-3*t),blend)
-      frame=requestAnimationFrame(spread)
-    }
-    spread(now)
+      worker.onerror=e=>{e.preventDefault();if(ready)finish();else fallback()}
+      worker.onmessage=e=>e.data.state==='unsupported'?fallback():onState(e.data)
+      const canvas=surface.transferControlToOffscreen()
+      worker.postMessage({...settings,canvas,size:size(),fest:fest()},[canvas])
+    }catch{fallback()}
   }
 
   const observer=new MutationObserver(()=>{
     if(!document.body)return
     observer.disconnect()
-    layer.append(surface,mark)
     document.body.prepend(layer)
     root.removeAttribute('data-ty-boot')
-    // Paint the same soft field behind the poster and the moving mark.
-    const backdrop=ctx&&sky()
-    let pending=true
-    const fallback=()=>{
-      if(done||!pending)return
-      pending=false
-      layer.setAttribute('data-fallback','')
-      delay=setTimeout(finish,490)
+    layer.addEventListener('ty-light',()=>{
+      tintEnd=fest()?performance.now()+400:0
+      send({fest:fest()})
+    },opts)
+    window.addEventListener('resize',()=>send({size:size()}),opts)
+    // The preview flag is now parsed. Start the same deferred module while
+    // the home scripts load, so its atlas can decode behind the first crest.
+    if(new URLSearchParams(location.search).get('campaign')!=='off'){
+      import('../../campaigns/studio.js').catch(()=>{})
     }
-    delay=setTimeout(fallback,2400)
-    ready.then(ok=>{
-      if(done||!pending)return
-      clearTimeout(delay)
-      if(!ok||!ctx||!sheet.animate)return fallback()
-      pending=false
-      play(backdrop)
-    })
+    mount()
   })
   observer.observe(root,{childList:true})
   layer.addEventListener('click',finish,opts)
@@ -515,9 +476,20 @@ window.addEventListener('error', event => {
   
   
   <script src="../基座/组件/model-icons.js?v=20261223-kimi" defer></script>
+  <link rel="stylesheet" href="../基座/数字字体.css">
+  <link rel="stylesheet" href="./首页-福利.css">
+  <script>
+    // 在旧版基座读取跨页标记前消费它们，退出后不再安排连续弹窗。
+    try {
+      sessionStorage.removeItem('ty-auth-after-logout')
+      if (sessionStorage.getItem('ty-gift-after-login')) {
+        sessionStorage.removeItem('ty-gift-after-login')
+        document.documentElement.dataset.welcomeLogin = '1'
+      }
+    } catch {}
+  </script>
   <script src="../基座/shared-JQBB76O5.js" defer></script>
-  <script src="./首页-活动弹窗-短片.js?v=17-sale-white" defer></script>
-  <script src="./首页-活动弹窗.js?v=20261214-nosale" defer></script>
+  <script type="module" src="./首页-福利.js"></script>
   <script type="module" src="../基座/组件/benefit-dialog.js?v=20261208-frost-nofocus"></script>
   <script src="../资产/资产-公共.js?v=20261212-logo-white" defer></script>
   <script src="../资产/资产-官方资产库-数据.js?v=5" defer></script>
@@ -559,8 +531,12 @@ window.addEventListener('error', event => {
   <link rel="stylesheet" href="/tiaoyue-preview/news/rail.css">
   <script defer src="/tiaoyue-preview/news/gsap.js"></script>
   <script defer src="/tiaoyue-preview/news/rail.js"></script>
+  <link rel="stylesheet" href="./首页-精选.css">
+  <script defer src="./首页-精选.js"></script>
   <script defer src="/tiaoyue-preview/studio-motion.js"></script>
   <script src="./首页-新版.js?v=home-panel-fade-4" defer></script>
+  <link rel="stylesheet" href="./首页-指针.css">
+  <script type="module" src="./首页-指针.js"></script>
   
   <script type="module" src="./首页-查看教程.js?v=20261217-workspace2"></script>
   
@@ -614,35 +590,19 @@ window.addEventListener('error', event => {
 <link rel="modulepreload" href="../基座/组件/like-button.js?v=20261126-skill-gallery-side" />
 <link rel="modulepreload" href="../画布/画布-Agent-storyboard-project.mjs" />
 
+  <style data-ty-brand>:root{--ty-water-1:#53DFFE;--ty-water-2:#3CB2FE;--ty-water-3:#247EFE;--ty-water-4:#1A63FD;--ty-water-5:#1255F8;--ty-water-6:#0A34E8;--ty-garnet-1:#FFAF81;--ty-garnet-2:#FF775E;--ty-garnet-3:#EE3846;--ty-garnet-4:#CE213A;--ty-garnet-5:#B81132;--ty-garnet-6:#92072B}</style>
+  <link rel="stylesheet" href="/tiaoyue-preview/icons/tokens.css?v=b30878549b45">
   <link rel="stylesheet" href="/tiaoyue-preview/glass.css">
   <link rel="stylesheet" href="/tiaoyue-preview/campaigns/studio.css">
   <script type="module" src="/tiaoyue-preview/campaigns/studio.js" data-preview-campaign="knit-2027"></script>
   <script defer src="/tiaoyue-preview/glass-optics.js"></script>
   <script defer src="/tiaoyue-preview/glass.js"></script>
-  <script>
-    // Start a fresh local demo in the visitor state. Respect an existing demo account.
-    try {
-      const preview = new URL(location.href)
-      const state = preview.searchParams.get('login')
-      if (state === '0' || state === '1') {
-        localStorage.setItem('ty-login', state)
-        preview.searchParams.delete('login')
-        history.replaceState(history.state, '', preview)
-      }
-      if (localStorage.getItem('ty-login') !== '1') {
-        sessionStorage.setItem('ty-login-session','1')
-        localStorage.setItem('ty-login','0')
-        sessionStorage.setItem('ty-popup-shown','1')
-      }
-    } catch {}
-  </script>
-  <link rel="stylesheet" href="/tiaoyue-preview/icons/home.css?v=566b65e93d39">
-  <link rel="modulepreload" href="/tiaoyue-preview/icons/openai.js?v=566b65e93d39">
-  <link rel="modulepreload" href="/tiaoyue-preview/icons/shortcut-motion.js?v=566b65e93d39">
-  <script type="module" src="/tiaoyue-preview/icons/home.js?v=566b65e93d39" data-local-workbenches></script>
+  <link rel="stylesheet" href="/tiaoyue-preview/icons/home.css?v=b30878549b45">
+  <link rel="stylesheet" href="/tiaoyue-preview/icons/account.css?v=b30878549b45">
 </head>
 <body>
   <ty-announcement></ty-announcement>
+  <div class="ty-aurora" aria-hidden="true" data-active></div>
   <ty-header cli-href="https://tiaoyue-guonei.vercel.app/影视/影视-CLI.html"></ty-header>
   <ty-sidebar active="创作"></ty-sidebar>
 
@@ -663,7 +623,7 @@ window.addEventListener('error', event => {
             </g>
           </svg>
       <div class="hstudio__headline">
-        <h1 class="ty-slogan" aria-label="化繁为简 全域闭环"><span>化繁为简</span> <span>全域闭环</span></h1>
+        <h1 class="ty-slogan" aria-label="全域闭环 化繁为简"><span>全域闭环</span> <span>化繁为简</span></h1>
         <span class="hseg" role="tablist" aria-label="创作板块" data-seg>
           <span class="hseg__thumb" aria-hidden="true" data-seg-thumb></span>
           <button type="button" role="tab" class="hseg__tab" id="studio-tab-film" aria-controls="studio-film" aria-selected="true" tabindex="0" data-studio-tab="film" data-feed="drama"><svg class="i hseg__icon" aria-hidden="true"><use href="#i-nav-film" /></svg>创作</button>
@@ -934,22 +894,22 @@ window.addEventListener('error', event => {
         </div>
         <div class="news-tools" role="group" aria-label="创作工具">
           <button type="button" class="news-tool" data-news-generate="video" aria-haspopup="dialog">
-            <span class="news-tool__media"><img src="./assets/近期上新/视频翻译-入口.webp" alt="" /></span>
+            <span class="news-tool__media"><img src="./assets/近期上新/封面/translate-coast.webp?v=3" alt="" /></span>
             <span>视频翻译<small>一条视频，多语触达</small></span>
             <svg class="i card-hover-arrow" data-icon-motion="none" aria-hidden="true"><use href="#i-arrow-right-up" /></svg>
           </button>
           <button type="button" class="news-tool" data-news-generate="image" aria-haspopup="dialog">
-            <span class="news-tool__media"><img src="./assets/近期上新/图片多尺寸-入口.webp" alt="" /></span>
+            <span class="news-tool__media"><img src="./assets/近期上新/封面/formats.webp?v=3" alt="" /></span>
             <span>图片多尺寸<small>一张好图，多处出彩</small></span>
             <svg class="i card-hover-arrow" data-icon-motion="none" aria-hidden="true"><use href="#i-arrow-right-up" /></svg>
           </button>
           <button type="button" class="news-tool" data-smart-edit aria-haspopup="dialog">
-            <span class="news-tool__media"><img src="./assets/近期上新/智能编辑-入口.webp" alt="" /></span>
+            <span class="news-tool__media"><img src="./assets/近期上新/封面/edit.webp?v=3" alt="" /></span>
             <span>智能编辑<small>标记位置，改图改视频</small></span>
             <svg class="i card-hover-arrow" data-icon-motion="none" aria-hidden="true"><use href="#i-arrow-right-up" /></svg>
           </button>
           <button type="button" class="news-tool" data-reshoot aria-haspopup="dialog">
-            <span class="news-tool__media"><img src="./assets/近期上新/视频局部重拍-入口.webp" alt="" /></span>
+            <span class="news-tool__media"><img src="./assets/近期上新/封面/retake.webp?v=3" alt="" /></span>
             <span>视频局部重拍<small>只重拍选中的片段</small></span>
             <svg class="i card-hover-arrow" data-icon-motion="none" aria-hidden="true"><use href="#i-arrow-right-up" /></svg>
           </button>
@@ -969,61 +929,6 @@ window.addEventListener('error', event => {
 
   <ty-back-top></ty-back-top>
   <ty-benefit-dialog wechat-id="123456"></ty-benefit-dialog>
-  <dialog class="promo promo--hot" data-popup="sale" aria-labelledby="promo-title" tabindex="-1">
-    <button class="modal__close promo__close" type="button" aria-label="关闭" data-popup-close><svg class="i"><use href="#i-close" /></svg></button>
-    <header class="sale__hero">
-      <p class="sale__eyebrow"><svg class="i"><use href="#i-spark" /></svg>双 11 季度会员限时直降<svg class="i"><use href="#i-spark" /></svg></p>
-      <h2 class="sale__deal" id="promo-title"><span>低至</span><em>7.3</em><span>折</span></h2>
-    </header>
-    <div class="promo__body">
-      <div class="promo__view promo__view--main">
-        <section class="sale__ticket" aria-label="价格与积分">
-          <div class="sale__ticket-top">
-            <p class="sale__price promo__price"><b>699</b><span>元/季</span><s>原价 947 元</s></p>
-            <p class="sale__total"><span>累计获得</span><b><svg class="i"><use href="#i-spark" /></svg>9159</b><span>积分</span></p>
-          </div>
-          <ul class="sale__parts">
-            <li><span class="sale__part-icon"><svg class="i"><use href="#i-calendar" /></svg></span><p><span>每月到账</span><b>2863<small>×3</small></b></p></li>
-            <li><span class="sale__part-icon"><svg class="i"><use href="#i-wechat" /></svg></span><p><span>企微再领</span><b>570<small>积分</small></b></p></li>
-          </ul>
-        </section>
-        <ul class="sale__gifts" aria-label="赠礼">
-          <li><svg class="i"><use href="#i-gift" /></svg><b>赠礼一</b>《3天AIGC创作营》直播课</li>
-          <li><svg class="i"><use href="#i-gift" /></svg><b>赠礼二</b>千万播放爆款账号方案论</li>
-        </ul>
-        <div class="sale__actions">
-          <a class="btn sale__cta" href="https://tiaoyue-guonei.vercel.app/会员/会员-个人创作会员.html"><svg class="i"><use href="#i-crown" /></svg>成为会员</a>
-          <button class="btn sale__ghost" type="button" data-promo-wechat>额外领取 570 积分</button>
-        </div>
-      </div>
-      <div class="promo__view promo__view--qr">
-        <img class="promo__qr" src="../基座/assets/sidebar/course-qr.png?v=2" alt="企业微信二维码" draggable="false" />
-        <p class="promo__qr-tip">微信扫码添加企微，额外领取 <b>570</b> 积分</p>
-        <button class="promo__link" type="button" data-promo-back><svg class="i"><use href="#i-chevron-l" /></svg>返回福利详情</button>
-      </div>
-    </div>
-  </dialog>
-  <dialog class="promo promo--hot gift" data-popup="gift" aria-labelledby="gift-title" tabindex="-1">
-    <button class="modal__close promo__close" type="button" aria-label="关闭" data-popup-close><svg class="i"><use href="#i-close" /></svg></button>
-    <figure class="promo__hero" aria-hidden="true"></figure>
-    <header class="promo__head">
-      <span class="promo__eyebrow"><svg class="i"><use href="#i-gift-fill" /></svg>新人限定<svg class="i"><use href="#i-gift-fill" /></svg></span>
-      <h2 class="promo__title gift__title" id="gift-title">你的<em>新人专属礼包</em>已备好</h2>
-    </header>
-    <div class="promo__body">
-      <p class="gift__sub"><svg class="i"><use href="#i-sparkles" /></svg>不讲虚的，全是能直接上手的实操干货！</p>
-      <ol class="gift__list">
-        <li><b class="is-quoted">《AI 创作基础课》</b><span>从按钮讲到出片实现</span></li>
-        <li><b class="is-quoted">《3 天 AIGC 训练营》</b><span>Day1 出图、Day2 生视频、Day3 出成片</span></li>
-        <li><b>千万级爆款提示词模板包</b><span>多套可直接套用公式 + 拆解 PDF</span></li>
-        <li><b>社群 1v1 陪跑</b><span>省积分、避坑、选方向、专属折扣</span></li>
-      </ol>
-      <div class="promo__actions gift__actions">
-        <button class="btn btn--primary promo__cta gift__cta" type="button" data-gift-login>登录领取<svg class="i"><use href="#i-arrow-right" /></svg></button>
-        <button class="gift__skip" type="button" data-popup-close>放弃福利</button>
-      </div>
-    </div>
-  </dialog>
   <!-- 粘贴文本：操作类弹窗 -->
   <div class="modal-mask" hidden data-paste-wrap>
     <form class="modal modal--action" role="dialog" aria-modal="true" aria-labelledby="fl-paste-title" style="--modal-w: 560px" novalidate data-paste-form>

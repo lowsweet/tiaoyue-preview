@@ -1,0 +1,113 @@
+/* Shared by the pinned 首页精选 face and standalone segmented controls.
+   Keep theme colors on the host so the homepage's seasonal palette can override them. */
+.home-v1 #discover.block, .seg--glass {
+  --pick-tab-pinned: #dedee5;
+  --pick-hover: rgb(255 255 255 / 7%);
+  --pick-return: #c2dbff38;
+  --pick-plate: url("../../icons/header-glass-dark.png");
+  --pick-track: rgb(29 32 39 / 79%);
+  --pick-lens: rgb(231 241 255 / 92%);
+  --pick-ink: #121823;
+  --pick-shadow: rgb(0 0 0 / 25%);
+  --pick-ring: #0285ff;
+}
+[data-theme="light"] #discover.block, [data-theme="light"] .seg--glass {
+  --pick-tab-pinned: #323239;
+  --pick-hover: rgb(0 0 0 / 6%);
+  --pick-return: #475c782e;
+  --pick-plate: url("../../icons/header-glass-light.png");
+  --pick-track: rgb(244 248 255 / 77%);
+  --pick-lens: rgb(25 32 43 / 94%);
+  --pick-ink: #fff;
+  --pick-shadow: rgb(25 42 66 / 15%);
+  --pick-ring: #0169cc;
+}
+
+.seg--pill.pick-glass {
+  color: var(--pick-tab-pinned);
+  background: var(--pick-track);
+  box-shadow: inset .6px .8px 1px #ffffff80, inset -.6px -.8px 1px #ffffff42,
+    0 3px 12px -2px var(--pick-shadow), 0 0 0 .5px var(--pick-shadow);
+}
+.seg--pill.pick-glass::before {
+  background: linear-gradient(165deg, #ffffff42, transparent 46%, #ffffff0d), var(--pick-lens);
+  box-shadow: inset .6px .9px 1px #fff9, inset -.6px -.7px 1px var(--pick-return),
+    0 1px 4px var(--pick-shadow);
+}
+.seg--pill.pick-glass > :is([data-current], [aria-selected=true]) { color: var(--pick-ink); }
+.seg--pill.pick-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  border-radius: inherit;
+  border-image: var(--pick-plate) 0 40 fill / 0 20px stretch;
+  --rim: radial-gradient(ellipse 18px 50% at 18px 50%, transparent 74%, black) left / 18px 100% no-repeat,
+    radial-gradient(ellipse 18px 50% at 0 50%, transparent 74%, black) right / 18px 100% no-repeat,
+    linear-gradient(black 1px, #0004 5px, #0004 calc(100% - 5px), black calc(100% - 1px));
+  -webkit-mask: var(--rim);
+  mask: var(--rim);
+  filter: var(--pick-rim-filter, none);
+}
+
+/* Standalone controls show the glass face directly. The homepage additionally
+   crossfades it with a plain face when the header becomes sticky. */
+.seg--glass {
+  --seg-gap: 4px;
+  --seg-count: 4;
+  --seg-index: 0;
+  --reveal-duration: 270ms;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--seg-count), minmax(0, 1fr));
+  gap: var(--seg-gap);
+  padding: var(--seg-gap);
+  height: 36px;
+  border-radius: 999px;
+  isolation: isolate;
+  overflow: clip;
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+}
+.seg--glass > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding-inline: 12px;
+  border-radius: inherit;
+  font: 500 13px/20px "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  white-space: nowrap;
+  transition: background-color .2s, color .2s;
+}
+.seg--glass > button[aria-selected=true] { cursor: default; }
+.seg--glass > button:focus-visible { outline: 2px solid var(--pick-ring); outline-offset: -2px; }
+@media (hover:hover) and (pointer:fine) {
+  .seg--glass > button[aria-selected=false]:hover { background: var(--pick-hover); }
+}
+
+@property --seg-phase { syntax: "<number>"; inherits: false; initial-value: 0; }
+.seg--glass::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: var(--seg-gap) auto var(--seg-gap) var(--seg-gap);
+  z-index: -1;
+  width: calc((100% - (var(--seg-count) + 1) * var(--seg-gap)) / var(--seg-count));
+  border-radius: inherit;
+  translate: calc(var(--seg-index) * (100% + var(--seg-gap)));
+  --seg-phase: var(--seg-index);
+  --swell: abs(sin(var(--seg-phase) * 180deg));
+  scale: calc(1 + .16 * var(--swell)) calc(1 - .11 * var(--swell));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seg--pill.pick-glass::before {
+    transition: translate var(--reveal-duration) cubic-bezier(.25,.8,.22,1);
+    transition: translate var(--reveal-duration) linear(0,.036 7%,.18 15%,.55 27%,.84 38%,.99 49%,1.035 57%,1.04 62%,1.034 69%,1.009 86%,1),
+      --seg-phase var(--reveal-duration) linear(0,.08 9%,.5 27%,1 49%,1.12 62%,1.09 72%,1.02 89%,1);
+  }
+}
+@media (forced-colors: active) {
+  .seg--glass > [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

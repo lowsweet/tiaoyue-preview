@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 200" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wake" x1=".13" y1=".95" x2=".83" y2=".12">
+      <stop stop-color="#3961eb" stop-opacity=".03"/><stop offset=".32" stop-color="#5548ff" stop-opacity=".4"/>
+      <stop offset=".49" stop-color="#0b56ff"/><stop offset=".65" stop-color="#69d6ff"/><stop offset=".83" stop-color="#155dfe"/><stop offset="1" stop-color="#731bcd" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="veil" x1=".3" y1=".85" x2=".84" y2=".12">
+      <stop stop-color="#2d36e7" stop-opacity="0"/><stop offset=".23" stop-color="#4627ca" stop-opacity=".55"/>
+      <stop offset=".42" stop-color="#8597ff"/><stop offset=".51" stop-color="#dedfff"/><stop offset=".58" stop-color="#739cff"/>
+      <stop offset=".73" stop-color="#1754ff" stop-opacity=".95"/><stop offset=".97" stop-color="#2960ff" stop-opacity=".06"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#8191ff" stop-opacity="0"/><stop offset=".23" stop-color="#a7cfff"/><stop offset=".42" stop-color="#fff"/>
+      <stop offset=".72" stop-color="#a1eaff"/><stop offset="1" stop-color="#81acff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".5" y1=".95" x2=".56" y2=".02">
+      <stop stop-color="#051954" stop-opacity=".1"/><stop offset=".36" stop-color="#0437d0" stop-opacity=".4"/>
+      <stop offset=".57" stop-color="#1969ff"/><stop offset=".72" stop-color="#68cfff"/>
+      <stop offset=".82" stop-color="#a8eeff"/><stop offset="1" stop-color="#277aff" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="front" x1=".16" y1=".88" x2=".78" y2=".15">
+      <stop stop-color="#012398" stop-opacity="0"/><stop offset=".35" stop-color="#112db7"/>
+      <stop offset=".49" stop-color="#2785ff"/><stop offset=".6" stop-color="#7adaff"/><stop offset=".68" stop-color="#005bff"/>
+      <stop offset=".85" stop-color="#2535c4"/><stop offset="1" stop-color="#234285" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#c1faff" stop-opacity=".93"/><stop offset=".28" stop-color="#54dfff" stop-opacity=".66"/><stop offset="1" stop-color="#0e67ff" stop-opacity="0"/></radialGradient>
+    <path id="line" d="M4 173 C263 164 315 26 453 65 S679 266 932 -114"/>
+    <g id="lines" fill="none" stroke="url(#edge)" stroke-width=".8">
+      <use href="#line"/><use href="#line" y="3"/><use href="#line" y="6"/><use href="#line" y="9"/>
+      <use href="#line" y="12"/><use href="#line" y="15"/><use href="#line" y="18"/>
+    </g>
+  </defs>
+  <path fill="url(#wake)" d="M0 201 C290 190 405 -122 616 -24 S714 215 940 112 L940 226H0Z"/>
+  <path fill="url(#veil)" d="M5 173 C263 164 315 26 453 65 S679 266 932 -114 L915 96 C711 380 539 158 449 116 S254 197 5 173"/>
+  <g transform="rotate(-8 455 110) translate(-33 -38)" opacity=".37">
+    <use href="#lines"/><use href="#lines" y="21" opacity=".67"/><use href="#lines" y="42" opacity=".6"/>
+  </g>
+  <path fill="url(#face)" d="M158 232 C411 119 366 -48 568 6 C690 39 796 172 952 83 C757 232 574 17 475 138 L430 234Z"/>
+  <path fill="url(#wake)" d="M-10 240 C251 290 312 112 456 57 C639 -13 764 222 1019 5 L958 244Z"/>
+  <path fill="url(#front)" d="M0 230 C339 276 411 -15 620 60 C730 100 772 133 965 55 L961 220 L0 230"/>
+  <path fill="url(#veil)" d="M45 262 C328 190 425 166 530 34 S717 -71 963 106 C692 -3 645 83 526 201L45 262Z"/>
+  <g opacity=".85" transform="matrix(1 0 0 -1 0 253)">
+    <path fill="url(#face)" d="M4 173 C263 164 315 26 453 65 S679 266 932 -114 L965 71 C721 297 590 152 481 117 S212 248 4 173"/>
+    <use href="#lines" opacity=".45"/><use href="#lines" y="21" opacity=".32"/><use href="#lines" y="42" opacity=".16"/>
+    <use href="#line" fill="none" stroke="url(#edge)" stroke-width="2"/>
+  </g>
+  <path fill="url(#front)" d="M170 215 C360 275 513 177 598 62 S805 -117 937 15 C750 4 776 196 682 239Z"/>
+  <path fill="url(#face)" d="M-42 221 C229 336 317 131 521 156 S729 88 880 -55 C768 100 766 190 553 197 C377 213 343 365 -42 221"/>
+  <g fill="none" stroke="url(#edge)">
+    <path d="M175 216 C365 265 515 180 598 62 S805 -117 937 15" stroke-width="1.6"/>
+    <path d="M34 252 C348 168 406 196 553 8 S807 1 953 97" opacity=".58"/>
+    <path d="M-42 221 C229 336 317 131 521 156 S729 88 880 -55" stroke-width="1.4"/>
+    <path d="M-42 195 C255 299 413 -72 620 10 S753 212 978 13" opacity=".65"/>
+  </g>
+  <ellipse fill="url(#glow)" cx="566" cy="103" rx="105" ry="15" transform="rotate(-46 566 103)"/>
+  <ellipse fill="url(#glow)" cx="388" cy="177" rx="112" ry="21" transform="rotate(-18 388 177)"/>
+</svg>

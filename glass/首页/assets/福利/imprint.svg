@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 346">
+  <defs>
+    <pattern id="foil" x="-1.99" y=".65" width="56.8" height="56.8" patternUnits="userSpaceOnUse">
+      <g transform="translate(12.4 12.4) scale(.1666667)" fill="white">
+        <path d="M4 89C33 77.4 52.3 19.4 97.8 19.4C139.8 19.4 158.1 80.6 191.6 81.9C188.6 84.3 170.2 100.1 148.2 100.1C115.7 100.1 99.9 64.1 67.9 64.1C41.4 64.1 24 89 4 89Z"/>
+        <path d="M.1 109.7C15.6 95.4 34.1 88.3 50.6 88.3C89.1 88.3 101.1 121.5 131.6 121.5C154.1 121.5 163 106.6 188 102.9C150 125.7 131.2 171.7 98.7 171.7C59.7 171.7 39.1 103.9 .1 109.7Z"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="280" height="346" fill="#000211"/>
+  <path d="M0 0H280V346H0Z M55 115V231H225V115Z" fill="url(#foil)" fill-rule="evenodd"/>
+</svg>

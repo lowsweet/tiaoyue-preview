@@ -79,6 +79,8 @@ window.addEventListener('error', event => {
   background:var(--ty-busy) center / 24px 24px no-repeat;
 }
 [data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.popt__ico, [data-send])[aria-busy=true]::after,
+[data-ty-wait]::before {filter:var(--ty-wave-tone,none)}
 :is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
 .project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
 .project-guide[aria-busy=true]::after {

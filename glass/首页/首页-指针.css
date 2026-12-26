@@ -1,0 +1,94 @@
+/* The same rules select the native fallback and the deformable lens.
+   Only the three glass cursors hand off to it. Never hide a native I-beam,
+   resize, progress or drag cursor. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-ty-drop] {
+    --ty-drop-face: idle;
+    cursor: var(--ty-drop-render, var(--ty-drop-idle), auto);
+  }
+  html[data-ty-drop=live] { --ty-drop-render: none; }
+  /* A normal fixed layer cannot draw above the browser's top layer. */
+  html[data-ty-drop] :where(dialog, [popover], :fullscreen) {
+    --ty-drop-render: initial;
+    cursor: var(--ty-drop-idle), auto;
+  }
+  html[data-ty-drop] #ty-home-nav :is(.side-theme input, .side-more, .side-options > *):enabled,
+  html[data-ty-drop] .ty-card-rail:not([data-dragging]) > :is(.ty-release, .project):not(:disabled),
+  html[data-ty-drop] :is(
+    a[href], button, [role=button], [role=link], [role=tab], [role=switch],
+    [role=option], [role=menuitem], summary, .switch-label, input[type=checkbox],
+    input[type=radio], .announcement, .hcard, .hcard__media, .fl-drop, ty-select
+  ):where(:not(:disabled, [disabled], [aria-disabled=true], [aria-busy=true], .is-disabled)) {
+    --ty-drop-face: link;
+    cursor: var(--ty-drop-render, var(--ty-drop-link), pointer);
+  }
+  html[data-ty-drop] #ty-home-nav :is(.side-theme input, .side-more, .side-options > *):enabled:active,
+  html[data-ty-drop] .ty-card-rail:not([data-dragging]) > :is(.ty-release, .project):not(:disabled):active,
+  html[data-ty-drop] :is(
+    a[href], button, [role=button], [role=link], [role=tab], [role=switch],
+    [role=option], [role=menuitem], summary, .switch-label, input[type=checkbox],
+    input[type=radio], .announcement, .hcard, .hcard__media, .fl-drop, ty-select
+  ):where(:not(:disabled, [disabled], [aria-disabled=true], [aria-busy=true], .is-disabled)):active {
+    cursor: var(--ty-drop-render, var(--ty-drop-down), pointer);
+  }
+  html[data-ty-drop] .seg--pill .seg__item[aria-selected=true] {
+    --ty-drop-face: idle;
+    cursor: var(--ty-drop-render, var(--ty-drop-idle), default);
+  }
+  html[data-ty-drop] :is(:disabled, [aria-disabled=true], .is-disabled) {
+    cursor: not-allowed;
+  }
+  html[data-ty-drop] [aria-busy=true] { cursor: progress; }
+  html[data-ty-drop] :is(.ty-card-rail[data-dragging], .projects.is-dragging, .plans.is-dragging),
+  html[data-ty-drop] :is(.ty-card-rail[data-dragging], .projects.is-dragging, .plans.is-dragging) * {
+    cursor: grabbing !important;
+  }
+}
+
+/* Neither layer participates in hit testing or changes the page layout. */
+.ty-drop-motion,
+.ty-pointer-snow {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ty-drop-motion::part(lens) {
+  position: absolute;
+  inset: -36px auto auto -36px;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  will-change: transform;
+}
+.ty-drop-motion::part(bead),
+.ty-drop-motion::part(satellite) {
+  position: absolute;
+  inset: -8px auto auto -8px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.ty-pointer-snow {
+  contain: layout style;
+}
+.ty-pointer-snow::part(flake) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  width: 16px;
+  height: 16px;
+  background-image: var(--snow-night);
+  opacity: 0;
+}
+html[data-theme=light] .ty-pointer-snow::part(flake) {
+  background-image: var(--snow-day);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), (hover: none), (pointer: coarse) {
+  .ty-drop-motion, .ty-pointer-snow { display: none; }
+}

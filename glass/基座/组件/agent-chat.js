@@ -110,7 +110,7 @@ import{voteOnReply as X,installFeedback as J,replyCost as W}from"./chat-feedback
 ${l(g.prompt)}</p>`).join("")}</div>
         </details>
         ${T?'<p class="agent-alert">引用的节点已被删除，请重新选择后继续。</p>':""}
-        ${A?`<p class="agent-alert">${this.state.preview?"可用额度不足，请减少本次生成的节点数量。":`还差 ${A} 积分，<a href="https://tiaoyue-guonei.vercel.app/会员/会员-个人创作会员.html" target="_blank">去充值</a>`}</p>`:""}
+        ${A?`<p class="agent-alert">${this.state.preview?"可用额度不足，请减少本次生成的节点数量。":`还差 ${A} 积分，<a href="../会员/会员-个人创作会员.html" target="_blank">去充值</a>`}</p>`:""}
         <footer class="flow-foot">${this.state.preview?"":`<span class="flow-foot__hint">当前余额 ${this.state.balance.toLocaleString("zh-CN")} 积分。提交后 5 秒内取消可退还。</span>`}
           <div class="flow-actions flow-actions--confirm"><button type="button" class="btn btn--soft" data-confirm-cancel="${e.id}">暂不运行</button>
             ${G?`<button type="button" class="btn btn--soft" data-confirm-images="${e.id}" ${U?"disabled":""}>只运行图片</button>`:""}

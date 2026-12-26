@@ -1,0 +1,1 @@
+import{veil as r}from"./veil.js";let s;const t={};self.onmessage=({data:e})=>{if(s)return s.update(e);if(!e.canvas)return Object.assign(t,e);try{s=r({...e,...t},n=>self.postMessage(n))}catch{self.postMessage({state:"unsupported"})}};

@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark" data-accent="blue">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/tiaoyue-preview/favicon.svg" />
+    <link rel="icon" type="image/png" href="/tiaoyue-preview/brand/uiarc-mark.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20,7 +20,17 @@
     <link rel="modulepreload" crossorigin href="/tiaoyue-preview/assets/EmbedHome-BgoevcXh.js">
     <link rel="modulepreload" crossorigin href="/tiaoyue-preview/assets/announce-DCIYNtoH.js">
     <link rel="stylesheet" crossorigin href="/tiaoyue-preview/assets/style-bX0xG857.css">
-  
+  <style>
+      html[data-theme="light"] img[src*="uiarc-mark.svg"] {
+        content: url("/tiaoyue-preview/brand/uiarc-mark-light.svg");
+      }
+      a[aria-label="跳跃视界"] img[src*="uiarc-mark.svg"] + span {
+        display: block; width: 59px; height: 13px; overflow: hidden; text-indent: -999px;
+        background: currentColor;
+        -webkit-mask: url("/tiaoyue-preview/brand/uiarc-wordmark.svg?v=23312040") center / contain no-repeat;
+        mask: url("/tiaoyue-preview/brand/uiarc-wordmark.svg?v=23312040") center / contain no-repeat;
+      }
+    </style>
     <style>@view-transition { navigation: auto; }</style>
     <script>
       // Pages serves directories with a trailing slash. Arc compares exact pathnames.

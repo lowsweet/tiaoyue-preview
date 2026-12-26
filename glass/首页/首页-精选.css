@@ -1,0 +1,417 @@
+/*! @openai/apps-sdk-ui 0.2.2 — SegmentedControl, Button — MIT
+https://github.com/openai/apps-sdk-ui
+
+Copyright 2025 OpenAI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the “Software”), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+@import url('./作品详情.css');
+@import url('../基座/玻璃分段.css');
+
+/* Use the same shared segment as 近期上新 / 我的项目. Override the
+   original tab row's geometry only, keeping its sticky position. */
+.home-v1 #discover.block {
+  --discover-tabs: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-xxs));
+  --pick-fade: 280ms cubic-bezier(.23,.08,.28,1);
+  --pick-tab-label: var(--text-secondary-weak-hover);
+  --pick-neutral: var(--surface-secondary);
+  --pick-card: var(--surface-card);
+  --pick-card-hover: var(--surface-card-hover);
+  /* Blink skips painting fully transparent glass until the first scroll.
+     Keep the filter row ready, below one display alpha step. */
+  --pick-rest-opacity: .0001;
+  --pick-label: #a1a1aa;
+  --pick-chip: rgb(34 39 49 / 44%);
+  --pick-chip-ink: #c3c6ce;
+  --pick-glint: #f2f8ff5c;
+}
+[data-theme="light"] #discover.block {
+  --pick-neutral: var(--surface-input);
+  --pick-label: #666670;
+  --pick-chip: rgb(249 251 255 / 53%);
+  --pick-chip-ink: #505460;
+  --pick-glint: #ffffffec;
+}
+/* Keep the tinted layers the same hue while they fade back to transparent. */
+#studio[data-fest-palette="garnet"] ~ #discover :is(.htabs__tabs, .htabs__chips) {
+  --pick-track: rgb(53 32 37 / 78%);
+  --pick-lens: rgb(255 198 193 / 94%);
+  --pick-ink: #541522;
+  --pick-chip: rgb(55 31 35 / 43%);
+  --pick-chip-ink: #e0c9c8;
+  --pick-glint: #ffe5d670;
+  --pick-return: #ffbcb340;
+  --pick-fest-ring: #ff9a9e;
+  --pick-rim-filter: hue-rotate(137deg);
+}
+[data-theme="light"] #studio[data-fest-palette="garnet"] ~ #discover :is(.htabs__tabs, .htabs__chips) {
+  --pick-track: rgb(255 245 241 / 78%);
+  --pick-lens: rgb(175 25 47 / 95%);
+  --pick-ink: #fff9f5;
+  --pick-chip: rgb(255 247 242 / 56%);
+  --pick-chip-ink: #643e40;
+  --pick-glint: #fffaf6fa;
+  --pick-return: #9d4f4338;
+  --pick-fest-ring: #b3142a;
+}
+/* The shared sticky header also sets inherited foreground and card tokens.
+   Keep them stable here so pinning only changes the four painted layers. */
+.home-v1 #discover.block .htabs__tabs.seg {
+  --text-secondary-weak-hover: var(--pick-tab-label);
+  --reveal-duration: 270ms;
+  display: inline-grid;
+  align-items: stretch;
+  width: fit-content;
+  height: var(--discover-tabs);
+  padding: var(--spacing-spacing-xxs);
+  gap: var(--spacing-spacing-xxs);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+}
+/* Keep the filters on one scrollable line even when the sidebar is open. */
+#discover .htabs__side { max-width: 100%; }
+[data-theme] .home-v1 #discover.block .htabs__chips {
+  --surface-card: var(--pick-card);
+  --surface-card-hover: var(--pick-card-hover);
+  position: relative;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+#discover .htabs__chips::-webkit-scrollbar { display: none; }
+#discover .htabs__chips[data-left] { --left: transparent; }
+#discover .htabs__chips[data-right] { --right: transparent; }
+#discover .htabs__chips:is([data-left], [data-right]) {
+  --fade: linear-gradient(to right, var(--left, black), black 20px, black calc(100% - 20px), var(--right, black));
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+#discover .htabs__chips > button {
+  position: relative;
+  flex: none;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pick-label);
+  background: transparent;
+  transition: background-color .14s ease, transform 150ms ease;
+}
+#discover .htabs__chips > button.is-on {
+  color: var(--text-text-on-dark);
+  background-color: var(--button-button-strong);
+}
+#discover .pick-face { display: none; }
+@supports selector(:has(*)) and (scale: sin(1rad)) {
+  @media (forced-colors: none) {
+    #discover .htabs__tabs.seg:has(> .pick-face) { background: transparent; }
+    #discover .htabs__tabs.seg:has(> .pick-face)::before { content: none; }
+    #discover .htabs__tabs.seg:has(> .pick-face) > button,
+    #discover .htabs__chips:has(> .pick-face) > button[aria-pressed] {
+      position: relative;
+      z-index: 1;
+      color: transparent;
+      background: transparent;
+    }
+    #discover .pick-face {
+      display: flex;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      gap: inherit;
+      font-weight: 500;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    #discover .pick-face > span { display: grid; place-items: center; }
+    #discover .pick-face > span::before { content: attr(data-caption); }
+    #discover .htabs__tabs .pick-face {
+      display: grid;
+      border-radius: inherit;
+      padding: inherit;
+      height: 100%;
+      line-height: 20px;
+    }
+    #discover .htabs__tabs .pick-plain {
+      color: var(--pick-tab-label);
+      background: var(--pick-neutral);
+    }
+    #discover .htabs__tabs .pick-plain > [data-current] {
+      color: var(--seg-selected-ink, var(--text-primary-white));
+    }
+    #discover .htabs__tabs .pick-face:has(> :nth-child(2)[data-current])::before {
+      --seg-phase: 1;
+      translate: calc(100% + var(--spacing-spacing-xxs));
+    }
+    #discover .htabs__chips .pick-face {
+      width: max-content;
+      line-height: 16px;
+      color: var(--pick-label);
+    }
+    #discover .htabs__chips .pick-face > span {
+      padding: 0 13px;
+      border-radius: var(--radius-radius-full);
+      corner-shape: var(--ty-corner-shape, superellipse(1.32));
+    }
+    #discover .htabs__chips .pick-plain > [data-current] {
+      color: var(--text-text-on-dark);
+      background-color: var(--button-button-strong);
+    }
+    #discover .htabs__chips .pick-glass { color: var(--pick-chip-ink); }
+    #discover .htabs__chips .pick-glass > span:not([data-current]) {
+      background-color: var(--pick-chip);
+      background-image: linear-gradient(162deg, #ffffff19, transparent 51%, #ffffff08),
+        linear-gradient(transparent, var(--pick-chip) 30% 70%, transparent);
+      box-shadow: inset .6px .85px 1px var(--pick-glint), inset -.6px -.75px 1px var(--pick-return),
+        inset 0 1.6px 3px #ffffff0d, inset 0 -1.7px 3px var(--pick-shadow);
+    }
+    #discover .htabs__chips .pick-glass > [data-current] {
+      background-color: var(--pick-lens);
+      color: var(--pick-ink);
+      background-image: linear-gradient(165deg, #ffffff42, transparent 46%, #ffffff0d);
+      box-shadow: inset .6px .9px 1px #fff9, inset -.6px -.7px 1px var(--pick-return),
+        0 1px 4px var(--pick-shadow);
+    }
+
+    /* Crossfade the two rows as units. In dark mode the tab text reverses
+       polarity, so reveal each label together with its own background. */
+    [data-theme="dark"] #discover .htabs__tabs .pick-face {
+      --pick-wipe: linear-gradient(112deg, var(--pick-from) calc(50% - 5px), var(--pick-to) calc(50% + 5px));
+      -webkit-mask: var(--pick-wipe) 100% 0 / 216% 100% no-repeat;
+      mask: var(--pick-wipe) 100% 0 / 216% 100% no-repeat;
+    }
+    #discover .htabs__tabs .pick-plain { --pick-from: transparent; --pick-to: black; }
+    #discover .htabs__tabs .pick-glass { --pick-from: black; --pick-to: transparent; }
+    [data-theme="dark"] #discover[data-pinned] .htabs__tabs .pick-face {
+      -webkit-mask-position: 0 0;
+      mask-position: 0 0;
+    }
+    [data-theme="light"] #discover .htabs__tabs .pick-glass,
+    [data-theme="light"] #discover[data-pinned] .htabs__tabs .pick-plain,
+    #discover .htabs__chips .pick-glass,
+    #discover[data-pinned] .htabs__chips .pick-plain { opacity: var(--pick-rest-opacity); }
+    [data-theme="light"] #discover[data-pinned] .htabs__tabs .pick-glass,
+    #discover[data-pinned] .htabs__chips .pick-glass { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      #discover .pick-face { transition: opacity var(--pick-fade); will-change: opacity; }
+      [data-theme="dark"] #discover .htabs__tabs .pick-face {
+        transition-property: -webkit-mask-position, mask-position;
+        will-change: mask-position;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      #discover .htabs__tabs.seg > button[aria-selected="false"]:hover,
+      #discover .htabs__chips > button[aria-pressed="false"]:hover { background: var(--pick-hover); }
+    }
+  }
+}
+#discover :is(.htabs__chips > button, .hcard--pick .hcard__media):focus-visible {
+  outline: 2px solid var(--pick-ring);
+  outline-offset: -2px;
+}
+#discover[data-pinned] .htabs__chips > [aria-pressed]:focus-visible {
+  outline-color: var(--pick-fest-ring, var(--pick-ring));
+}
+#discover .htabs__chips > button[aria-pressed]:active {
+  transform: scale(.97);
+  background: var(--pick-hover);
+}
+
+/* The mobile grid calculates two covers from its own gap. At desktop sizes
+   fit five 180px covers and four 12px gaps in the panel beside the dock. */
+@media (min-width: 768px) {
+  #discover [data-active="jump"] .htabs__grid { column-gap: 12px; }
+}
+@container htabs (min-width: 948px) {
+  #discover [data-active="jump"] .htabs__grid { --htabs-cols: 5; }
+}
+/* The 16:9 frame and two text lines reserve the full row before decode.
+   Allow WebKit to skip distant artwork and badges without estimating the
+   grid width, clipping the whole card or changing the course grid. */
+#discover .hcard--pick .hcard__media {
+  border-radius: 14px;
+  content-visibility: auto;
+}
+#discover .hcard--pick .hcard__body {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(2 * var(--core-font-line-height-font-13));
+}
+/* Leave the 16:9 box, title and author in place while the image decodes. */
+#discover:has(> ty-home-tabs[hidden])::after,
+#discover .hcard__media[data-cover-visible]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ty-busy) center / 38px 38px no-repeat;
+}
+#discover:has(> ty-home-tabs[hidden])::after {
+  inset: var(--discover-bottom) 0 auto;
+  height: 144px;
+}
+[data-theme="light"] #discover .hcard__media[aria-busy="true"] {
+  background-color: #222d420e;
+  --cover-shine: #ffffff5c;
+}
+#discover .hcard__media:is([aria-busy="true"], [data-cover-error]) > img {
+  opacity: 0;
+}
+#discover .hcard__media[data-cover-error]::after {
+  content: "封面暂不可用";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--pick-label);
+  font-size: 13px;
+}
+@keyframes pick-cover-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #discover .hcard__media[data-cover-visible]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(108deg, transparent 20%, var(--cover-shine, #ffffff12), transparent 80%);
+    animation: pick-cover-sweep 1.65s ease-in-out 100ms infinite both;
+  }
+  #discover .hcard__media[data-cover-visible]::after {
+    animation: ty-busy-in 150ms ease 120ms both;
+  }
+  #discover .hcard__media > img {
+    transition: transform .6s cubic-bezier(.22,1,.36,1), opacity 180ms ease-out;
+  }
+}
+#discover .hcard--pick .hcard__title { font-weight: 600; }
+#discover .hcard--pick .hcard__avatar {
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+}
+/* Keep the 16px mark on the outer edge of the portrait, with a 1px separator. */
+#discover .hcard__creator-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  background: var(--surface-background);
+  -webkit-mask: var(--badge-art) center / contain no-repeat;
+  mask: var(--badge-art) center / contain no-repeat;
+}
+#discover .hcard__creator-badge[data-creator="sprout"]   { --badge-art: url("./assets/创作者角标/sprout.svg"); }
+#discover .hcard__creator-badge[data-creator="verified"] { --badge-art: url("./assets/创作者角标/verified.svg"); }
+#discover .hcard__creator-badge[data-creator="featured"] { --badge-art: url("./assets/创作者角标/featured.svg"); }
+#discover .hcard__creator-badge[data-creator="chief"]    { --badge-art: url("./assets/创作者角标/chief.svg"); }
+#discover .hcard__creator-badge[data-creator="mentor"]   { --badge-art: url("./assets/创作者角标/mentor.svg"); }
+#discover .hcard__creator-badge::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: var(--badge-art) center / contain no-repeat;
+}
+#discover .hcard--pick:is(:hover, :focus-within) .hcard__creator-badge {
+  background: var(--surface-card);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ty-profile .ty-creator-pill::before,
+  .ty-profile .ty-creator-pill:hover::after,
+  #discover .hcard--pick:is(:hover, :focus-within) .hcard__creator-badge::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    pointer-events: none;
+    background: linear-gradient(117deg, transparent 31%, #ffffff1c 41%, #ffffff7a 47%, transparent 60%) 110% 50% / 230% 115% no-repeat;
+    animation: pick-badge-glint 560ms cubic-bezier(.28,.1,.22,1) 60ms backwards;
+    opacity: 0;
+  }
+  .ty-profile .ty-creator-pill::before { animation-delay: 320ms; }
+  @keyframes pick-badge-glint {
+    from { background-position: 110% 50%; opacity: 0; }
+    24% { opacity: .84; }
+    68% { opacity: .78; }
+    to { background-position: -10% 50%; opacity: 0; }
+  }
+}
+#discover .hcard__initial {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 50%;
+  background: #61a8fb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  #discover .htabs__chips > button { transition: none; }
+  #discover .htabs__chips > button[aria-pressed]:active { transform: none; }
+}
+
+.home-v1 .home-legal {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-inline: 16px;
+  color: var(--text-secondary-weak-hover);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+.home-legal > * {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+}
+.home-legal a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-legal a:is(:hover, :focus-visible) {
+  color: var(--text-primary-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 640px) {
+  .home-legal a + a::before {
+    content: "";
+    height: 1em;
+    margin-right: 8px;
+    border-left: 1px solid var(--border-input);
+  }
+}
+@media (max-width: 639px) {
+  .home-v1 .home-legal { padding: 0 0 32px; gap: 12px; }
+  .home-legal nav { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; }
+  .home-legal a { min-height: 28px; }
+  .home-legal span { width: 100%; }
+}

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script>
+window.addEventListener('error', event => {
+  const node = event.target
+  if (!node || !['IMG','VIDEO','SOURCE'].includes(node.tagName)) return
+  const url = node.currentSrc || node.src
+  const prefix = location.origin + '/tiaoyue-preview/glass/'
+  if (!url || !url.startsWith(prefix)) return
+  const key = url.slice(prefix.length)
+  if (!/\/assets\/.*\.(jpg|jpeg|webp|png|svg|mp4|webm|mov)(?:\?|$)/i.test(key)) return
+  node.src = 'https://tiaoyue-guonei.vercel.app/' + key
+}, true)
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>会员 · 跳跃视界</title>
+  <link rel="icon" href="../../favicon.svg">
+  <script>
+    (() => {
+      const system = matchMedia('(prefers-color-scheme: light)')
+      function syncTheme() {
+        let mode
+        try { mode = localStorage.getItem('ty-theme') } catch {}
+        const theme = mode === 'light' || (mode === 'system' && system.matches) ? 'light' : 'dark'
+        if (document.documentElement.dataset.theme !== theme) document.documentElement.dataset.theme = theme
+      }
+      syncTheme()
+      system.addEventListener('change', syncTheme)
+      window.addEventListener('pageshow', syncTheme)
+      window.addEventListener('storage', event => {
+        if (event.key === 'ty-theme' || event.key === null) syncTheme()
+      })
+    })()
+  </script>
+  <link rel="stylesheet" href="../基座/玻璃分段.css">
+  <link rel="stylesheet" href="../基座/数字字体.css?v=22">
+  <link rel="stylesheet" href="../../icons/account.css?v=profile-controls">
+  <link rel="stylesheet" href="./membership.css?v=22">
+  <link rel="modulepreload" href="../../icons/openai.js">
+  <script type="module" src="./membership.js?v=22"></script>
+<style>/* Shared by the home opening, workbench components and their shadow trees. */
+:root {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-dark.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-dark.webp?v=b7-2");
+}
+:root[data-theme=light] {
+  --ty-poster:url("/tiaoyue-preview/loading/home/poster-light.webp?v=b7-5");
+  --ty-busy:url("/tiaoyue-preview/loading/home/inline-light.webp?v=b7-2");
+}
+@media (prefers-reduced-motion:reduce) {
+  :root,:root[data-theme=light] {--ty-busy:var(--ty-poster)}
+}
+/* Compact, alpha-only B7. Keep the existing button, content and a11y state. */
+@keyframes ty-busy-in { from{opacity:0} to{opacity:1} }
+.popt__ico[aria-busy=true], [data-send][aria-busy=true], :is(.news-tool,.ty-release):disabled .news-tool__media,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon {position:relative}
+.popt__ico[aria-busy=true] svg, [data-send][aria-busy=true] svg,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon svg.i {
+  visibility:hidden;animation:none!important;
+}
+.popt__ico[aria-busy=true]::after,[data-send][aria-busy=true]::after,
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.script-adapt__drop[data-state=uploading] .script-adapt__file-icon::after,
+.project-guide[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--ty-busy) center / 24px 24px no-repeat;
+}
+[data-send][aria-busy=true]::after {background-size:26px 26px}
+:is(.popt__ico, [data-send])[aria-busy=true]::after,
+[data-ty-wait]::before {filter:var(--ty-wave-tone,none)}
+:is(.news-tool,.ty-release):is([data-smart-edit],[data-reshoot]):disabled .news-tool__media::after,
+.project-guide[aria-busy=true]::after {background-color:#04082291;animation:ty-busy-in .14s .16s both}
+.project-guide[aria-busy=true]::after {
+  position:relative;grid-area:2/1;z-index:2;background-size:56px 56px;background-color:var(--surface-background)
+}
+.project-guide[aria-busy=true] iframe {grid-area:2/1}
+[data-ty-wait]::before {
+  content:"";display:inline-block;flex:none;vertical-align:-.3em;width:1.5em;height:1.5em;
+  margin-inline-end:4px;background:var(--ty-busy) center / contain no-repeat
+}
+@media(prefers-reduced-motion:reduce){
+  .project-guide[aria-busy=true]::after,:is(.news-tool,.ty-release):disabled .news-tool__media::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+  <header class="bar">
+    <div class="frame">
+      <a class="brand" aria-label="跳跃视界首页" href="../首页/首页-新版.html?v=20261212-picks&amp;tab=jump"></a>
+      <button class="orders" id="orders"><span data-icon="Invoice"></span>订单与发票</button>
+    </div>
+  </header>
+  <div class="ty-account ty-profile" data-profile-controls>
+    <a class="ty-account-close" id="exit" aria-label="关闭会员页" href="../首页/首页-新版.html?v=20261212-picks&amp;tab=jump"><span data-icon="X"></span></a>
+  </div>
+  <main class="frame">
+    <section class="banner" aria-label="会员活动" aria-roledescription="轮播">
+      <div class="slides"></div>
+      <div class="pages" role="group" aria-label="横幅控制"></div>
+    </section>
+    <h1 class="sr">会员订阅</h1>
+    <div class="kinds" role="group" aria-label="会员类型">
+      <button data-kind="personal">个人订阅</button>
+      <button data-kind="team">团队订阅</button>
+      <i aria-hidden="true"></i>
+    </div>
+    <div class="period seg--glass seg--pill pick-glass" role="tablist" aria-label="购买方式">
+      <button role="tab" aria-controls="catalog" data-cycle="year">连续包年</button>
+      <button role="tab" aria-controls="catalog" data-cycle="quarter">连续包季</button>
+      <button role="tab" aria-controls="catalog" data-cycle="month">连续包月</button>
+      <button role="tab" aria-controls="catalog" data-cycle="points"><span data-icon="Credits"></span>充值积分</button>
+    </div>
+    <section role="tabpanel" aria-label="套餐选择" id="catalog">
+      <div id="packages"></div>
+      <section id="model-usage" aria-labelledby="usage-title" hidden>
+        <div class="usage-head">
+          <div>
+            <div class="usage-heading">
+              <h2 id="usage-title">每月生成数量</h2>
+              <div class="usage-nav" hidden>
+                <button aria-controls="usage-panel" aria-label="查看左侧套餐"><span data-icon="ChevronLeftLg"></span></button>
+                <button aria-controls="usage-panel" aria-label="查看右侧套餐"><span data-icon="ChevronRightLg"></span></button>
+              </div>
+            </div>
+            <p>按每 30 天到账积分估算各模型可生成量</p>
+          </div>
+          <div class="period seg--glass seg--pill pick-glass" role="tablist" aria-label="生成量对应的订阅周期">
+            <button role="tab" aria-controls="usage-panel" data-usage-cycle="year">连续包年</button>
+            <button role="tab" aria-controls="usage-panel" data-usage-cycle="quarter">连续包季</button>
+            <button role="tab" aria-controls="usage-panel" data-usage-cycle="month">连续包月</button>
+          </div>
+        </div>
+        <div id="usage-panel" role="tabpanel" aria-label="按模型对比各套餐生成量" tabindex="0">
+          <table aria-labelledby="usage-title" aria-describedby="usage-note"></table>
+        </div>
+        <p id="usage-note"><span data-icon="InfoCircle"></span>生成次数为单一模型的估算值，实际因参数而异</p>
+      </section>
+      <div id="extras"></div>
+    </section>
+    <section class="faq">
+      <h2>常见问题</h2>
+      <details>
+        <summary>如何获得积分？需要先开通会员吗？</summary>
+        <p>可通过订阅会员、购买通用积分、每日登录或参与活动获得积分。未开通会员也能单独购买通用积分，部分功能需要会员权限。积分不能用于抵扣会员费、提现或转赠。</p>
+      </details>
+      <details>
+        <summary>不同类型的积分什么时候到账和过期？</summary>
+        <p>个人会员积分按月发放，每次到账后 30 天内有效，到期重置。团队会员积分一次性发放，可叠加，套餐到期清零。充值积分自到账起 365 天内有效。关注公众号每日登录赠送的积分仅限当日使用。</p>
+      </details>
+      <details>
+        <summary>不同类型的积分按什么顺序扣除？</summary>
+        <p>先使用赠送积分，其次使用会员积分，最后使用充值积分。同类积分按到账先后顺序使用。</p>
+      </details>
+      <details>
+        <summary>生成图片和视频怎么计费？</summary>
+        <p>生成量按单一模型估算，各行额度不能相加。模型、分辨率和其他参数都会影响实际消耗。提交任务时扣除积分，具体用量可查看积分明细。</p>
+      </details>
+      <details>
+        <summary>生成失败会退回积分吗？</summary>
+        <p>失败任务扣除的积分会在 24 小时内退回原账户。可在积分明细中核对，逾期未退回请联系官方客服。</p>
+      </details>
+      <details id="renewal">
+        <summary>如何取消自动续费？</summary>
+        <p>个人会员可在支付宝中取消自动续费，当前周期内的权益仍然有效。团队会员为单次购买，有效期 365 天，到期不自动扣款。</p>
+      </details>
+      <details>
+        <summary>在哪里查看订单或申请发票？</summary>
+        <p>从页面右上角打开「订单与发票」查看订单。正式账户可点击头像，进入「订阅与开票」中的「发票管理」申请开票，企业开票请联系官方客服。</p>
+      </details>
+      <details>
+        <summary>开通会员或充值后可以退款吗？</summary>
+        <p>会员和积分属于虚拟商品，购买后即生效，不支持退款或转让。如遇重复扣款等异常，请联系官方客服核查。</p>
+      </details>
+      <details>
+        <summary>生成的内容可以商用吗？</summary>
+        <p>在法律允许的范围内，生成内容的权益归用户所有。个人会员提供个体户商用授权，团队会员提供企业商用授权，使用范围以所购套餐及相关协议为准。</p>
+      </details>
+      <details>
+        <summary>已购买的套餐下架后，原有权益会变吗？</summary>
+        <p>有效期内的原有权益保持不变。可按原套餐的升级规则办理升级，差价和积分以升级时展示的明细为准。</p>
+      </details>
+      <details>
+        <summary>还有其他问题，在哪里获取帮助？</summary>
+        <p>可查阅产品使用手册，或联系官方客服。查询订单和积分问题时，请提供对应的订单号或任务记录。</p>
+      </details>
+    </section>
+  </main>
+  <footer class="frame"><span>跳跃视界</span><button data-notice="会员服务说明">会员服务说明</button><button data-notice="自动续费规则">自动续费规则</button></footer>
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog"><h2 id="dialog-title"></h2><button class="round" aria-label="关闭"><span data-icon="X"></span></button></form>
+    <div id="dialog-body"></div>
+  </dialog>
+</body>
+</html>
