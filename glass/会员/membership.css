@@ -38,7 +38,7 @@ a {text-decoration:none}
 :focus-visible {outline:2px solid var(--blue);outline-offset:4px}
 ul {padding:0;list-style:none}
 button {transition:color .16s,background-color .16s,transform .18s var(--slope),box-shadow .2s}
-button:active,.round:active {transform:scale(.97);transition-duration:75ms}
+button:where(:enabled:not([data-gift])):active,.round:where(:not(:disabled)):active {transform:scale(.97);transition-duration:75ms}
 .icon {width:1.25em;height:1.25em;vertical-align:middle;flex:none}
 .sr {position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
 .frame {width:min(calc(100% - 56px),clamp(1164px,100% - 276px,1296px));margin-inline:auto}
@@ -330,7 +330,6 @@ main > .period {margin-top:var(--billing-gap)}
 .estimate span::before {content:"·";margin-right:9px}
 [data-gift]:is(:hover,:focus-visible) .icon {color:var(--ink)}
 @media (prefers-reduced-motion:no-preference) {
-  [data-gift]:is(:hover,:focus-visible) .icon {transform:scale(1.12)}
   [data-gift]:is(:hover,:focus-visible) .credit-line i {animation:bonus-gleam .9s var(--slope)}
   @keyframes bonus-gleam {
     55% {transform:translateX(calc(100% - 4px));opacity:1}
@@ -399,9 +398,10 @@ main > .period {margin-top:var(--billing-gap)}
     radial-gradient(ellipse 68% 100% at var(--shine,50%) 0,var(--flare),transparent),
     radial-gradient(ellipse 39% 2px at calc(100% - var(--shine,50%)) 100%,var(--bounce,#ebf6ff73),transparent)
 }
-.action:hover::before,.action:focus-visible::before {opacity:1}
-.action:active::before {opacity:.72}
+.action:enabled:is(:hover,:focus-visible)::before {opacity:1}
+.action:enabled:active::before {opacity:.72}
 .action:disabled {opacity:.55;cursor:default}
+.action:disabled::before {transition:none}
 .plan h3 {border-top:1px solid var(--line);margin-top:21px;padding-top:20px;font-size:16px;line-height:24px;font-weight:500}
 .plan h4 {font-size:14px;line-height:20px;font-weight:400;color:var(--muted);margin:26px 0 12px}
 .plan li {gap:7px;color:var(--sub);font-size:13px;line-height:19px}
@@ -691,6 +691,7 @@ footer span {margin-right:auto}
 .custom:not(.gold) .credit-track {opacity:.74}
 #summary {margin-top:26px;color:var(--sub);text-align:center}
 #buy {display:block;width:min(300px,100%);margin:13px auto;font-weight:var(--ty-num-total)}
+#buy .pay-amount {font-weight:var(--ty-num-price);font-variant-numeric:tabular-nums}
 dialog {
   width:min(420px,92vw);border:1px solid var(--edge);padding:26px;border-radius:24px;
   background:var(--panel);color:var(--ink);box-shadow:0 28px 96px #0003
